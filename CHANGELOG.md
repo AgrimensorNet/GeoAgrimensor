@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## 0.1.0 — ainda não publicada
+## 0.1.0 — 2026-12-03
 
 - **Importar Pontos** cria pontos 2D e 3D a partir de tabelas, preserva atributos
   e aceita coordenadas em graus, minutos e segundos.
