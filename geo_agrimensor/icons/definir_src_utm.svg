@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="5" y="7" width="54" height="50" rx="7" fill="#0d3f55"/>
+  <path d="M17 13v38M29 13v38M41 13v38M53 13v38M11 22h46M11 34h46M11 46h46" fill="none" stroke="#7fc7d9" stroke-width="1.8" opacity=".8"/>
+  <path d="M32 12c-8.3 0-15 6.7-15 15 0 10.9 15 23.5 15 23.5S47 37.9 47 27c0-8.3-6.7-15-15-15z" fill="#f2a900" stroke="#fff" stroke-width="2"/>
+  <circle cx="32" cy="27" r="5" fill="#fff"/>
+  <text x="32" y="60" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="700" fill="#0d3f55">UTM</text>
+</svg>

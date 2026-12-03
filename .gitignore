@@ -1,0 +1,47 @@
+# Python e ferramentas de teste
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Ambientes locais
+.venv/
+venv/
+env/
+
+# Resíduos temporários confirmados na raiz
+/tmp/
+/tmp????????/
+/symbology-style.db
+*.gpkg-wal
+*.gpkg-shm
+
+# Saídas geradas e logs locais
+/build/
+/dist/
+/*.zip
+/*.log
+*.tmp
+*.bak
+*.orig
+*~
+
+# Configuração pessoal e segredos
+/privado/
+.env
+.env.*
+!.env.example
+.vscode/settings.json
+.idea/
+*.pem
+*.key
+credentials*.json
+
+# Arquivos auxiliares do sistema
+.DS_Store
+Thumbs.db
+Desktop.ini

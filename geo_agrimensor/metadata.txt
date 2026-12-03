@@ -1,0 +1,19 @@
+[general]
+name=Geo Agrimensor
+qgisMinimumVersion=3.44
+description=Ferramentas profissionais de agrimensura para QGIS.
+version=0.1.0
+author=Agrimensor.net
+email=wermison@agrimensor.net
+about=Tecnologia aplicada à agrimensura.
+    Ferramentas para importar pontos, configurar o SRC, medir e dividir geometrias e gerar documentos técnicos.
+    Licença: GPL-3.0-or-later. Consulte LICENSE e THIRD_PARTY_NOTICES.md.
+    English: Surveying tools for point import, CRS setup, geometry measurement and division, and technical documents.
+category=Vector
+icon=icons/importar_pontos.svg
+experimental=True
+deprecated=False
+hasProcessingProvider=yes
+homepage=https://github.com/AgrimensorNet/GeoAgrimensor
+tracker=https://github.com/AgrimensorNet/GeoAgrimensor/issues
+repository=https://github.com/AgrimensorNet/GeoAgrimensor
