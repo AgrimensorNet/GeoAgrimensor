@@ -175,10 +175,8 @@ class InterfacePluginTest(unittest.TestCase):
                 [
                     plugin.action_importar_pontos,
                     plugin.action_definir_utm,
-                    plugin.action_geoxyz,
                     plugin.action_medir_camadas,
                     plugin.action_dividir_poligonos,
-                    plugin.action_memorial_descritivo,
                 ],
             )
             self.assertEqual(
@@ -186,10 +184,8 @@ class InterfacePluginTest(unittest.TestCase):
                 [
                     plugin.action_importar_pontos,
                     plugin.action_definir_utm,
-                    plugin.action_geoxyz,
                     plugin.action_medir_camadas,
                     plugin.action_dividir_poligonos,
-                    plugin.action_memorial_descritivo,
                 ],
             )
             self.assertEqual(plugin.action_importar_pontos.toolTip(), "Importar Pontos")
@@ -254,16 +250,12 @@ class InterfacePluginTest(unittest.TestCase):
             ]
             acoes = plugin.toolbar.actions()
             self.assertEqual(len(barras), 1)
-            self.assertEqual(len(acoes), 6)
+            self.assertEqual(len(acoes), 4)
             self.assertEqual(acoes[0].objectName(), "GeoAgrimensorImportarPontosAction")
             self.assertEqual(acoes[1].objectName(), "GeoAgrimensorDefinirSrcUtmAction")
-            self.assertEqual(acoes[2].objectName(), "GeoAgrimensorGeoXYZAction")
-            self.assertEqual(acoes[3].objectName(), "GeoAgrimensorMedirCamadasAction")
+            self.assertEqual(acoes[2].objectName(), "GeoAgrimensorMedirCamadasAction")
             self.assertEqual(
-                acoes[4].objectName(), "GeoAgrimensorDividirPoligonosAction"
-            )
-            self.assertEqual(
-                acoes[5].objectName(), "GeoAgrimensorMemorialDescritivoAction"
+                acoes[3].objectName(), "GeoAgrimensorDividirPoligonosAction"
             )
         finally:
             plugin.unload()

@@ -23,8 +23,8 @@ python -m unittest discover -s tests
 ```
 
 O primeiro comando exemplifica um teste focado. Algumas verificações da suíte
-usam `pyproj`, e uma verificação opcional de XLSX usa `openpyxl`. Essas
-bibliotecas são usadas nos testes, fora do plugin distribuído.
+de divisão usam `pyproj` como referência de cálculo. Essa biblioteca é
+usada nos testes, fora do plugin distribuído.
 
 ## Originalidade e privacidade
 

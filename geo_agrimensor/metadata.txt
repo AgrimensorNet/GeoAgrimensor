@@ -1,19 +1,33 @@
 [general]
-name=Geo Agrimensor
+name=Geo Agrimensor — GeoTools Free
 qgisMinimumVersion=3.44
-description=Ferramentas profissionais de agrimensura para QGIS.
-version=0.1.0
-author=Agrimensor.net
+description=Agrimensura, topografia e análise geométrica no QGIS / Surveying, topography and geometric analysis in QGIS.
+version=0.2.0
+author=Wermison Sousa
 email=wermison@agrimensor.net
-about=Tecnologia aplicada à agrimensura.
-    Ferramentas para importar pontos, configurar o SRC, medir e dividir geometrias e gerar documentos técnicos.
-    Licença: GPL-3.0-or-later. Consulte LICENSE e THIRD_PARTY_NOTICES.md.
-    English: Surveying tools for point import, CRS setup, geometry measurement and division, and technical documents.
+about=[PT-BR]
+	O Geo Agrimensor é um plugin desenvolvido para auxiliar profissionais de agrimensura, topografia e geotecnologias, oferecendo ferramentas práticas para simplificar e agilizar atividades técnicas no QGIS.
+	
+	A edição GeoTools Free permite importar pontos de levantamentos, definir o sistema de referência do projeto em SIRGAS 2000 / UTM, calcular áreas, perímetros e comprimentos por diferentes métodos de medição e dividir polígonos conforme critérios geométricos e de área.
+	
+	[EN]
+	Geo Agrimensor is a QGIS plugin designed to assist surveying, topography and geospatial professionals by providing practical tools to simplify and streamline technical workflows.
+	
+	The GeoTools Free edition supports survey point import, project CRS definition in SIRGAS 2000 / UTM, area, perimeter and length calculations using different measurement methods, and polygon subdivision based on geometric and area criteria.
+	
+	Agrimensor.net — Tecnologia aplicada à agrimensura.
+	
+	Faixa declarada: QGIS 3.44.x. Validado no QGIS 3.44.8 no Windows. Sem complementos ou bibliotecas Python adicionais.
+	Licença GPL-3.0-or-later. Consulte LICENSE e THIRD_PARTY_NOTICES.md.
 category=Vector
-icon=icons/importar_pontos.svg
+icon=icons/geo_agrimensor.png
 experimental=True
 deprecated=False
 hasProcessingProvider=yes
 homepage=https://github.com/AgrimensorNet/GeoAgrimensor
 tracker=https://github.com/AgrimensorNet/GeoAgrimensor/issues
 repository=https://github.com/AgrimensorNet/GeoAgrimensor
+tags=agrimensura, topografia, surveying, topography, cartography, coordinates, utm, sirgas2000, gnss, measurement, area, perimeter, polygon, polygon split, processing, brazil
+changelog=0.2.0 — GeoTools Free com quatro ferramentas, ícone para o catálogo e instruções de migração da versão pública 0.1.0.
+qgisMaximumVersion=3.44.99
+

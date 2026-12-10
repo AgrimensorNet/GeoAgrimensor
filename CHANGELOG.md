@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.2.0 — GeoTools Free
+
+- Inclui Importar Pontos, Definir SRC em UTM, Medir Camadas e Dividir Polígonos.
+- Preserva a identidade de instalação e os IDs Processing das quatro ferramentas.
+- Incorpora um ícone PNG para o catálogo, derivado do SVG existente.
+- A migração substitui a instalação pública 0.1.0. Fluxos que chamem GeoXYZ ou
+  Memorial Descritivo precisam de uma edição que inclua essas ferramentas.
+
 ## 0.1.0 — 2026-12-03
 
 - **Importar Pontos** cria pontos 2D e 3D a partir de tabelas, preserva atributos

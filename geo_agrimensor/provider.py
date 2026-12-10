@@ -5,32 +5,27 @@ from pathlib import Path
 from qgis.PyQt.QtGui import QIcon
 from qgis.core import QgsProcessingProvider
 
-from .algorithms.definir_src_utm import DefinirSrcUtmAlgorithm
-from .algorithms.dividir_poligonos import DividirPoligonosAlgorithm
-from .algorithms.geoxyz import GeoXYZAlgorithm
-from .algorithms.importar_pontos import ImportarPontosAlgorithm
-from .algorithms.medir_camadas import MedirCamadasAlgorithm
-from .algorithms.memorial_descritivo import MemorialDescritivoAlgorithm
+from .edicoes import ID_PROVEDOR, carregar_componente
 
 
 class GeoAgrimensorProvider(QgsProcessingProvider):
     """Disponibiliza os algoritmos autorizados do plugin."""
 
-    def __init__(
-        self,
-        iface=None,
-        abrir_geoxyz=None,
-        registrar_medicao=None,
-        abrir_memorial=None,
-    ):
+    def __init__(self, ferramentas, argumentos):
         super().__init__()
-        self.iface = iface
-        self.abrir_geoxyz = abrir_geoxyz
-        self.registrar_medicao = registrar_medicao
-        self.abrir_memorial = abrir_memorial
+        # Resolve missing components before entering Qt's Processing callbacks.
+        self._algoritmos = tuple(
+            (
+                carregar_componente(
+                    ferramenta, f"algorithms.{ferramenta.id}", ferramenta.classe_algoritmo
+                ),
+                argumentos.get(ferramenta.id, ()),
+            )
+            for ferramenta in ferramentas
+        )
 
     def id(self):
-        return "geo_agrimensor"
+        return ID_PROVEDOR
 
     def name(self):
         return "Geo Agrimensor"
@@ -43,11 +38,5 @@ class GeoAgrimensorProvider(QgsProcessingProvider):
         return QIcon(str(caminho))
 
     def loadAlgorithms(self):
-        self.addAlgorithm(ImportarPontosAlgorithm())
-        self.addAlgorithm(DefinirSrcUtmAlgorithm(self.iface))
-        self.addAlgorithm(GeoXYZAlgorithm(self.abrir_geoxyz))
-        self.addAlgorithm(
-            MedirCamadasAlgorithm(self.iface, self.registrar_medicao)
-        )
-        self.addAlgorithm(DividirPoligonosAlgorithm())
-        self.addAlgorithm(MemorialDescritivoAlgorithm(self.abrir_memorial))
+        for algoritmo, argumentos in self._algoritmos:
+            self.addAlgorithm(algoritmo(*argumentos))

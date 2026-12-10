@@ -1,11 +1,10 @@
-# Geo Agrimensor
+# Geo Agrimensor — GeoTools Free
 
 **Agrimensor.net · Tecnologia aplicada à agrimensura.**
 
 Geo Agrimensor é um plugin para QGIS que reúne ferramentas de agrimensura para
-importar pontos, configurar o SRC do projeto, medir e dividir geometrias e
-preparar documentos técnicos. A versão inicial **0.1.0** está em preparação para
-publicação.
+importar pontos, configurar o SRC do projeto, medir geometrias e dividir
+polígonos. Esta árvore corresponde à edição **GeoTools Free 0.2.0**.
 
 ## Ferramentas
 
@@ -13,23 +12,13 @@ publicação.
 | --- | --- |
 | Importar Pontos | Converte tabelas abertas no QGIS, incluindo TXT, CSV, XLS, XLSX e ODS, em pontos 2D ou 3D. Aceita coordenadas geográficas em graus, minutos e segundos e preserva os atributos de entrada. |
 | Definir SRC em UTM | Configura o SRC do projeto em SIRGAS 2000 / UTM de acordo com o centro do mapa ativo. O SRC das camadas é preservado. |
-| GeoXYZ | Importa um ponto 2D ou 3D por coordenadas ou WKT. Permite selecionar pontos no mapa, copiar o WKT e salvar a seleção em TXT. |
 | Medir Camadas | Calcula comprimento de linhas e área e perímetro de polígonos pelos métodos Cartesiano / UTM, Elipsoidal (GRS80) e SGL. Apresenta as medições em campos virtuais dinâmicos. |
 | Dividir Polígonos | Divide por partes iguais, área desejada ou porcentagem, com cortes paralelos a uma linha de referência. Em Área desejada, permite gerar parcelas sucessivas. Oferece cálculo Cartesiano / UTM, Elipsoidal (GRS80) e SGL. |
-| Memorial Descritivo | Extrai e ordena os vértices, permite escolher o vértice inicial no mapa, calcular medidas e azimutes e preencher confrontantes e dados técnicos. Gera os três documentos abaixo. |
-
-### Documentos técnicos
-
-| Documento | Formatos |
-| --- | --- |
-| Memorial Descritivo | HTML, TXT e ODT |
-| Cálculo Analítico | HTML, ODT, ODS e XLSX |
-| Memorial Sintético | HTML, ODT, ODS e XLSX |
 
 ## Instalação no QGIS
 
-A versão mínima declarada é **QGIS 3.44**. O ambiente validado é **QGIS 3.44.8
-no Windows**. As instruções abaixo pressupõem que você tenha uma cópia do código
+A faixa declarada é **QGIS 3.44.x**. A validação foi realizada no **QGIS 3.44.8
+no Windows**. O plugin usa os recursos do QGIS e da biblioteca padrão do Python. As instruções abaixo pressupõem que você tenha uma cópia do código
 ou um pacote ZIP do plugin.
 
 ### Instalação manual
@@ -52,6 +41,18 @@ As ferramentas ficam no menu **Geo Agrimensor → GeoTools** e na Caixa de
 Ferramentas do Processing. As ferramentas interativas usam o mapa do QGIS.
 Consulte também o [manual de complementos do QGIS](https://docs.qgis.org/3.44/en/docs/user_manual/plugins/plugins.html).
 
+## Migração da versão pública 0.1.0
+
+O GeoTools Free usa o mesmo identificador de instalação, `geo_agrimensor`, e
+substitui a instalação anterior. Guarde projetos, modelos e demais arquivos
+pessoais fora da pasta instalada do plugin. Teste a migração em um perfil
+separado e confira os projetos e as medições salvas após a troca.
+
+Os IDs dos quatro algoritmos mantidos foram preservados. Fluxos do Processing
+que chamem GeoXYZ ou Memorial Descritivo precisam de uma edição que inclua essas
+ferramentas. Os documentos já exportados permanecem nos locais onde foram
+salvos. [Release público 0.1.0](https://github.com/AgrimensorNet/GeoAgrimensor/releases/tag/v0.1.0)
+
 ## Limitações técnicas
 
 - **Coordenadas.** Importar Pontos cria a geometria no SRC declarado para a
@@ -64,11 +65,11 @@ Consulte também o [manual de complementos do QGIS](https://docs.qgis.org/3.44/e
 - **Divisão.** A linha de referência deve ser uma única feição reta, válida e
   definida por dois pontos. Os cortes são construídos no plano UTM de trabalho.
   As saídas são 2D nos métodos Cartesiano / UTM e Elipsoidal, e PolygonZ no SGL.
-- **Memorial Descritivo.** Trabalha com uma única feição Polygon ou PolygonZ,
-  sem anéis internos, em um único fuso e hemisfério UTM.
+  Campos reservados de saída, como `parcela_id`, podem conflitar com atributos
+  existentes. Confira os nomes antes de dividir novamente uma camada resultante.
 
 A referência à metodologia do INCRA descreve o cálculo implementado. O plugin
-e os documentos gerados não têm homologação do INCRA ou certificação SIGEF.
+não tem homologação do INCRA ou certificação SIGEF.
 
 ## Licença e suporte
 
@@ -87,8 +88,8 @@ remova informações privadas de logs e capturas de tela.
 
 ## English summary
 
-Geo Agrimensor is a QGIS plugin for surveying workflows. It imports point data,
-sets the project CRS to SIRGAS 2000 / UTM, measures and splits geometries, and
-exports technical survey documents. The initial release, 0.1.0, is unpublished
-and has been validated on QGIS 3.44.8 on Windows. The project uses
-GPL-3.0-or-later and preserves the MIT notice for a reused component.
+Geo Agrimensor — GeoTools Free imports survey points, sets the project CRS to
+SIRGAS 2000 / UTM, measures vector layers and divides polygons. The declared
+QGIS range is 3.44.x. Validation was performed on QGIS 3.44.8 on Windows.
+The project uses GPL-3.0-or-later and preserves the MIT notice for a reused
+component.

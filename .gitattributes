@@ -1,0 +1,4 @@
+# Preserve os bytes da árvore que corresponde ao ZIP aprovado.
+geo_agrimensor/** -text
+# As linhas de continuação do INI gerado já fazem parte do ZIP aprovado.
+geo_agrimensor/metadata.txt whitespace=-blank-at-eol,-blank-at-eof
