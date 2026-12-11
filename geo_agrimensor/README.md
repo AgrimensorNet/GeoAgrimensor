@@ -2,7 +2,7 @@
 
 Agrimensor.net · Tecnologia aplicada à agrimensura.
 
-Versão 0.2.0. Candidato a lançamento. Faixa declarada: QGIS 3.44.x. Ambiente validado: QGIS 3.44.8 no Windows.
+Versão 0.2.1. Versão corretiva. Faixa declarada: QGIS 3.44.x. Testes manuais da edição Free aprovados em QGIS 3.44.8 e 3.44.16 no mesmo computador Windows.
 
 ## Ferramentas
 

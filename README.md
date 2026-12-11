@@ -4,7 +4,7 @@
 
 Geo Agrimensor é um plugin para QGIS que reúne ferramentas de agrimensura para
 importar pontos, configurar o SRC do projeto, medir geometrias e dividir
-polígonos. Esta árvore corresponde à edição **GeoTools Free 0.2.0**.
+polígonos. Esta árvore corresponde à edição **GeoTools Free 0.2.1**.
 
 ## Ferramentas
 
@@ -17,9 +17,10 @@ polígonos. Esta árvore corresponde à edição **GeoTools Free 0.2.0**.
 
 ## Instalação no QGIS
 
-A faixa declarada é **QGIS 3.44.x**. A validação foi realizada no **QGIS 3.44.8
-no Windows**. O plugin usa os recursos do QGIS e da biblioteca padrão do Python. As instruções abaixo pressupõem que você tenha uma cópia do código
-ou um pacote ZIP do plugin.
+A faixa declarada é **QGIS 3.44.x**. Os testes manuais da edição Free foram
+aprovados no **QGIS 3.44.8 e 3.44.16**, no mesmo computador Windows.
+O plugin usa os recursos do QGIS e da biblioteca padrão do Python. As instruções
+abaixo pressupõem que você tenha uma cópia do código ou um pacote ZIP do plugin.
 
 ### Instalação manual
 
@@ -90,6 +91,7 @@ remova informações privadas de logs e capturas de tela.
 
 Geo Agrimensor — GeoTools Free imports survey points, sets the project CRS to
 SIRGAS 2000 / UTM, measures vector layers and divides polygons. The declared
-QGIS range is 3.44.x. Validation was performed on QGIS 3.44.8 on Windows.
+QGIS range is 3.44.x. Manual testing passed on QGIS 3.44.8 and 3.44.16 on
+the same Windows computer.
 The project uses GPL-3.0-or-later and preserves the MIT notice for a reused
 component.

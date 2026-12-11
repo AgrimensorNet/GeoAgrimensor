@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.2.1 — Correção de classificação
+
+- Define a edição estável como `experimental=False` nos metadados do catálogo
+  do QGIS.
+- Mantém a faixa declarada de QGIS 3.44.x e registra os testes manuais em
+  QGIS 3.44.8 e 3.44.16 no mesmo computador Windows.
+
 ## 0.2.0 — GeoTools Free
 
 - Inclui Importar Pontos, Definir SRC em UTM, Medir Camadas e Dividir Polígonos.
