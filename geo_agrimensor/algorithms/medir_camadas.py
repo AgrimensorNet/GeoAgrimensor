@@ -4,16 +4,14 @@ from pathlib import Path
 
 from qgis.PyQt.QtGui import QIcon
 from qgis.core import (
-    QgsProcessing,
+    Qgis,
     QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterBoolean,
-    QgsProcessingParameterDefinition,
     QgsProcessingParameterEnum,
     QgsProcessingParameterMultipleLayers,
     QgsProcessingParameterNumber,
     QgsVectorLayer,
-    QgsWkbTypes,
 )
 
 from ..medir_camadas import (
@@ -91,22 +89,22 @@ class MedirCamadasAlgorithm(QgsProcessingAlgorithm):
         return MedirCamadasAlgorithm(self.iface, self.registrar_camada)
 
     def flags(self):
-        return super().flags() | QgsProcessingAlgorithm.FlagNoThreading
+        return super().flags() | Qgis.ProcessingAlgorithmFlag.NoThreading
 
     def initAlgorithm(self, config=None):
         padrao = None
         if self.iface is not None and hasattr(self.iface, "activeLayer"):
             ativa = self.iface.activeLayer()
             if isinstance(ativa, QgsVectorLayer) and ativa.geometryType() in (
-                QgsWkbTypes.LineGeometry,
-                QgsWkbTypes.PolygonGeometry,
+                Qgis.GeometryType.Line,
+                Qgis.GeometryType.Polygon,
             ):
                 padrao = [ativa]
         self.addParameter(
             QgsProcessingParameterMultipleLayers(
                 self.CAMADAS,
                 "Camadas",
-                QgsProcessing.TypeVectorAnyGeometry,
+                Qgis.ProcessingSourceType.VectorAnyGeometry,
                 defaultValue=padrao,
             )
         )
@@ -130,7 +128,7 @@ class MedirCamadasAlgorithm(QgsProcessingAlgorithm):
             QgsProcessingParameterNumber(
                 self.PRECISAO,
                 "Precisão decimal",
-                QgsProcessingParameterNumber.Integer,
+                Qgis.ProcessingNumberParameterType.Integer,
                 defaultValue=4,
                 minValue=0,
                 maxValue=12,
@@ -157,7 +155,7 @@ class MedirCamadasAlgorithm(QgsProcessingAlgorithm):
             defaultValue=False,
         )
         substituir.setFlags(
-            substituir.flags() | QgsProcessingParameterDefinition.FlagAdvanced
+            substituir.flags() | Qgis.ProcessingParameterFlag.Advanced
         )
         self.addParameter(substituir)
         substituir_campos = QgsProcessingParameterBoolean(
@@ -167,7 +165,7 @@ class MedirCamadasAlgorithm(QgsProcessingAlgorithm):
         )
         substituir_campos.setFlags(
             substituir_campos.flags()
-            | QgsProcessingParameterDefinition.FlagAdvanced
+            | Qgis.ProcessingParameterFlag.Advanced
         )
         self.addParameter(substituir_campos)
 

@@ -5,12 +5,12 @@ import math
 from qgis.PyQt.QtCore import QPoint, Qt
 from qgis.PyQt.QtGui import QCursor
 from qgis.core import (
+    Qgis,
     QgsCoordinateTransform,
     QgsCsException,
     QgsFeatureRequest,
     QgsProject,
     QgsRectangle,
-    QgsWkbTypes,
 )
 from qgis.gui import QgsMapTool
 
@@ -24,13 +24,13 @@ class GeoXYZSelectionMapTool(QgsMapTool):
         self.layer = layer
         self.finalizar_callback = finalizar_callback
         self.tolerancia_pixels = tolerancia_pixels
-        self.setCursor(QCursor(Qt.CrossCursor))
+        self.setCursor(QCursor(Qt.CursorShape.CrossCursor))
 
     def canvasReleaseEvent(self, event):
         self.alternar_ponto_em_pixel(event.pos().x(), event.pos().y())
 
     def keyPressEvent(self, event):
-        if event.key() == Qt.Key_Escape:
+        if event.key() == Qt.Key.Key_Escape:
             event.accept()
             self.finalizar_callback()
             return
@@ -74,7 +74,7 @@ class GeoXYZSelectionMapTool(QgsMapTool):
             geometria = feicao.geometry()
             if geometria.isNull() or geometria.isEmpty():
                 continue
-            if geometria.wkbType() not in (QgsWkbTypes.Point, QgsWkbTypes.PointZ):
+            if geometria.wkbType() not in (Qgis.WkbType.Point, Qgis.WkbType.PointZ):
                 continue
             ponto = geometria.constGet()
             try:

@@ -153,7 +153,7 @@ class GeoAgrimensorPlugin:
         menu.addAction(acao)
         menu.addAction(outra)
         botao.setMenu(menu)
-        botao.setPopupMode(QToolButton.MenuButtonPopup)
+        botao.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
 
     def _extrair_outro_src(self):
         self._extrair_selecao(escolher_src=True)

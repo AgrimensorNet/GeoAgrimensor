@@ -6,11 +6,11 @@ import math
 from qgis.PyQt.QtCore import QMetaType
 from qgis.PyQt.QtGui import QIcon
 from qgis.core import (
+    Qgis,
     QgsFeature,
     QgsFeatureSink,
     QgsField,
     QgsFields,
-    QgsProcessing,
     QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterBoolean,
@@ -132,14 +132,14 @@ class DividirPoligonosAlgorithm(QgsProcessingAlgorithm):
             QgsProcessingParameterFeatureSource(
                 self.POLIGONOS,
                 "Camada de polígonos",
-                [QgsProcessing.TypeVectorPolygon],
+                [Qgis.ProcessingSourceType.VectorPolygon],
             )
         )
         self.addParameter(
             QgsProcessingParameterFeatureSource(
                 self.LINHA_REFERENCIA,
                 "Linha de referência",
-                [QgsProcessing.TypeVectorLine],
+                [Qgis.ProcessingSourceType.VectorLine],
             )
         )
         self.addParameter(
@@ -154,7 +154,7 @@ class DividirPoligonosAlgorithm(QgsProcessingAlgorithm):
             QgsProcessingParameterNumber(
                 self.NUMERO_PARTES,
                 "Número de partes iguais",
-                QgsProcessingParameterNumber.Integer,
+                Qgis.ProcessingNumberParameterType.Integer,
                 defaultValue=2,
                 minValue=2,
             )
@@ -163,7 +163,7 @@ class DividirPoligonosAlgorithm(QgsProcessingAlgorithm):
             QgsProcessingParameterNumber(
                 self.AREA_DESEJADA,
                 "Área desejada",
-                QgsProcessingParameterNumber.Double,
+                Qgis.ProcessingNumberParameterType.Double,
                 defaultValue=1.0,
             )
         )
@@ -186,7 +186,7 @@ class DividirPoligonosAlgorithm(QgsProcessingAlgorithm):
             QgsProcessingParameterNumber(
                 self.PORCENTAGEM,
                 "Porcentagem da área total",
-                QgsProcessingParameterNumber.Double,
+                Qgis.ProcessingNumberParameterType.Double,
                 defaultValue=50.0,
             )
         )
@@ -209,7 +209,7 @@ class DividirPoligonosAlgorithm(QgsProcessingAlgorithm):
             QgsProcessingParameterFeatureSink(
                 self.OUTPUT,
                 "Polígonos resultantes",
-                QgsProcessing.TypeVectorPolygon,
+                Qgis.ProcessingSourceType.VectorPolygon,
             )
         )
 
@@ -606,7 +606,7 @@ class DividirPoligonosAlgorithm(QgsProcessingAlgorithm):
             self.OUTPUT,
             context,
             campos_saida,
-            QgsWkbTypes.PolygonZ if metodo_calculo == "sgl" else QgsWkbTypes.Polygon,
+            Qgis.WkbType.PolygonZ if metodo_calculo == "sgl" else Qgis.WkbType.Polygon,
             fonte.sourceCrs(),
         )
         if sink is None:
@@ -619,7 +619,7 @@ class DividirPoligonosAlgorithm(QgsProcessingAlgorithm):
             nova = QgsFeature(campos_saida)
             nova.setGeometry(geometria)
             nova.setAttributes(atributos)
-            if not sink.addFeature(nova, QgsFeatureSink.FastInsert):
+            if not sink.addFeature(nova, QgsFeatureSink.Flag.FastInsert):
                 raise QgsProcessingException("Falha ao gravar uma parcela na saída.")
             feedback.setProgress(int((posicao + 1) * 100 / total))
 

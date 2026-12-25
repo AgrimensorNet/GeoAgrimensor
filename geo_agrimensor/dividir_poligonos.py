@@ -160,7 +160,7 @@ def transformar_geometria(geometria, origem, destino, contexto, descricao):
 
 def converter_poligono_2d(geometria, descricao):
     """Converte um polígono linear já validado para Polygon 2D."""
-    convertidas = geometria.coerceToType(QgsWkbTypes.Polygon)
+    convertidas = geometria.coerceToType(Qgis.WkbType.Polygon)
     if len(convertidas) != 1 or convertidas[0].isNull():
         raise ErroDivisaoPoligonos(f"{descricao}: falha ao converter para Polygon 2D.")
     return convertidas[0]
@@ -319,7 +319,7 @@ class InterpoladorAltitudesPoligono:
 
 def converter_linha_2d(geometria, descricao):
     """Converte uma linha simples já validada para LineString 2D."""
-    convertidas = geometria.coerceToType(QgsWkbTypes.LineString)
+    convertidas = geometria.coerceToType(Qgis.WkbType.LineString)
     if len(convertidas) != 1 or convertidas[0].isNull():
         raise ErroDivisaoPoligonos(f"{descricao}: falha ao converter para LineString 2D.")
     return convertidas[0]

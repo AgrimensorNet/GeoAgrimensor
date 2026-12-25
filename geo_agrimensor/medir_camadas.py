@@ -255,9 +255,9 @@ def medir_camada(
     if camada is None or not camada.isValid():
         raise ErroMedicaoCamadas("A camada de medição é inválida.")
     tipo = QgsWkbTypes.geometryType(camada.wkbType())
-    if tipo == QgsWkbTypes.LineGeometry:
+    if tipo == Qgis.GeometryType.Line:
         tipo_nome = "linha"
-    elif tipo == QgsWkbTypes.PolygonGeometry:
+    elif tipo == Qgis.GeometryType.Polygon:
         tipo_nome = "poligono"
     else:
         raise ErroMedicaoCamadas(
@@ -673,10 +673,10 @@ def _aplicar_rotulagem_medicao(plano):
     formato.setFont(QFont("Arial"))
     formato.setSize(10.0)
     formato.setSizeUnit(Qgis.RenderUnit.Points)
-    formato.setColor(QColor(Qt.black))
+    formato.setColor(QColor(Qt.GlobalColor.black))
     buffer = QgsTextBufferSettings()
     buffer.setEnabled(True)
-    buffer.setColor(QColor(Qt.white))
+    buffer.setColor(QColor(Qt.GlobalColor.white))
     buffer.setSize(1.0)
     buffer.setSizeUnit(Qgis.RenderUnit.Millimeters)
     formato.setBuffer(buffer)
@@ -685,10 +685,10 @@ def _aplicar_rotulagem_medicao(plano):
     configuracao.enabled = True
     configuracao.fieldName = _expressao_rotulo(plano)
     configuracao.isExpression = True
-    configuracao.multilineAlign = QgsPalLayerSettings.MultiCenter
+    configuracao.multilineAlign = Qgis.LabelMultiLineAlignment.Center
     if plano.resultado.tipo_geometria == "poligono":
         configuracao.placement = Qgis.LabelPlacement.OverPoint
-        configuracao.quadOffset = QgsPalLayerSettings.QuadrantOver
+        configuracao.quadOffset = Qgis.LabelQuadrantPosition.Over
         configuracao.centroidInside = True
         configuracao.centroidWhole = False
         configuracao.fitInPolygonOnly = False

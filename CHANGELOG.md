@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## 0.3.1 — Segurança XML e compatibilidade Qt6
+
+- O leitor XML do Qt rejeita DTDs e entidades declaradas em KML/KMZ
+  antes de passar os dados ao GDAL. Mantém o limite de 64 MiB e o
+  filtro de referências externas, sem novas dependências.
+- Atualiza 67 ocorrências de enumerações antigas do Qt e do QGIS.
+- Bandit com zero apontamentos, sem supressões. Validação manual
+  aprovada e 281 testes de regressão aprovados no QGIS LTR 3.44.16
+  com Qt5.
+- O verificador oficial Qt6 não apontou erros de enumeração na análise
+  estática com PyQt6. A inspeção das classes do QGIS 4 ficou indisponível
+  e o plugin ainda não foi validado em execução no QGIS com Qt6.
+
 ## 0.3.0 — Geo Agrimensor
 
 - Reúne Importar Pontos, Definir SRC em UTM, GeoXYZ, Medir Camadas,

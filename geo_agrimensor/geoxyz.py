@@ -80,13 +80,13 @@ def geometria_de_wkt(texto):
 
     tipo = geometria.wkbType()
     if (
-        QgsWkbTypes.geometryType(tipo) != QgsWkbTypes.PointGeometry
+        QgsWkbTypes.geometryType(tipo) != Qgis.GeometryType.Point
         or QgsWkbTypes.isMultiType(tipo)
     ):
         raise ErroGeoXYZ("A geometria deve conter exatamente um ponto.")
     if QgsWkbTypes.hasM(tipo):
         raise ErroGeoXYZ("Geometrias com dimensão M não são aceitas.")
-    if tipo not in (QgsWkbTypes.Point, QgsWkbTypes.PointZ):
+    if tipo not in (Qgis.WkbType.Point, Qgis.WkbType.PointZ):
         raise ErroGeoXYZ("A geometria deve ser Point 2D ou PointZ.")
 
     ponto = geometria.constGet()
@@ -156,12 +156,12 @@ def salvar_camada_geopackage(camada, caminho, project=None):
     opcoes = QgsVectorFileWriter.SaveVectorOptions()
     opcoes.driverName = "GPKG"
     opcoes.layerName = "GeoXYZ"
-    opcoes.actionOnExistingFile = QgsVectorFileWriter.CreateOrOverwriteFile
+    opcoes.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteFile
     contexto = (project or QgsProject.instance()).transformContext()
     resultado = QgsVectorFileWriter.writeAsVectorFormatV3(
         camada, str(destino), contexto, opcoes
     )
-    if resultado[0] != QgsVectorFileWriter.NoError:
+    if resultado[0] != QgsVectorFileWriter.WriterError.NoError:
         detalhe = resultado[1] or "erro desconhecido"
         raise ErroGeoXYZ(f"Não foi possível salvar o GeoPackage: {detalhe}")
     saida = QgsVectorLayer(f"{destino}|layername=GeoXYZ", "GeoXYZ", "ogr")
@@ -179,11 +179,11 @@ def aplicar_rotulagem_nome(camada):
     formato.setFont(QFont("Arial"))
     formato.setSize(10.0)
     formato.setSizeUnit(Qgis.RenderUnit.Points)
-    formato.setColor(QColor(Qt.black))
+    formato.setColor(QColor(Qt.GlobalColor.black))
 
     buffer = QgsTextBufferSettings()
     buffer.setEnabled(True)
-    buffer.setColor(QColor(Qt.white))
+    buffer.setColor(QColor(Qt.GlobalColor.white))
     buffer.setSize(1.0)
     buffer.setSizeUnit(Qgis.RenderUnit.Millimeters)
     formato.setBuffer(buffer)
@@ -209,7 +209,7 @@ def _validar_ponto_exportacao(feicao):
             f"A feição {feicao.id()} possui geometria vazia."
         )
     tipo = geometria.wkbType()
-    if tipo not in (QgsWkbTypes.Point, QgsWkbTypes.PointZ):
+    if tipo not in (Qgis.WkbType.Point, Qgis.WkbType.PointZ):
         raise ErroExportacaoGeoXYZ(
             f"A feição {feicao.id()} não possui geometria Point ou PointZ compatível."
         )

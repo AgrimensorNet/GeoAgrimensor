@@ -1,4 +1,4 @@
-# Geo Agrimensor 0.3.0
+# Geo Agrimensor 0.3.1
 
 **Tecnologia aplicada à agrimensura**
 
@@ -6,7 +6,7 @@ Desenvolvido por Wermison Sousa
 
 O Geo Agrimensor (GeoAgrimensor) reúne sete ferramentas gratuitas de
 agrimensura e topografia para o QGIS. A pasta [geo_agrimensor](geo_agrimensor/)
-contém o código-fonte da edição 0.3.0.
+contém o código-fonte da edição 0.3.1.
 
 ## Ferramentas
 
@@ -29,9 +29,24 @@ quando o usuário clica.
 
 ## Instalação no QGIS
 
-Os metadados declaram **QGIS 3.44 a 3.44.99**. A edição 0.3.0 foi
+Os metadados declaram **QGIS 3.44 a 3.44.99**. A edição 0.3.1 foi
 validada no QGIS LTR 3.44.16 no Windows. O plugin usa Python, PyQGIS
 e Processing. A importação KML/KMZ requer o driver **LIBKML** do GDAL.
+
+### Segurança e compatibilidade da versão 0.3.1
+
+O leitor XML nativo do Qt rejeita DTDs e entidades declaradas antes
+da leitura pelo GDAL. A correção mantém a filtragem de referências
+externas e dispensa novas dependências.
+
+Foram corrigidas 67 ocorrências de enumerações antigas de Qt e QGIS.
+O Bandit registrou zero apontamentos, sem supressões. A validação manual
+foi aprovada e os 281 testes de regressão passaram no QGIS LTR 3.44.16
+com Qt5.
+
+O verificador oficial Qt6 não apontou erros de enumeração na análise
+estática com PyQt6. A inspeção das classes do QGIS 4 ficou indisponível.
+A execução do plugin em QGIS com Qt6 ainda precisa de validação.
 
 ### Instalação manual
 
@@ -56,7 +71,7 @@ Consulte também o [manual de complementos do QGIS](https://docs.qgis.org/3.44/e
 
 ## Atualização de versões anteriores
 
-A edição 0.3.0 mantém a pasta e o provedor `geo_agrimensor` e os IDs dos
+A edição 0.3.1 mantém a pasta e o provedor `geo_agrimensor` e os IDs dos
 quatro algoritmos da versão 0.2.1. A atualização substitui a instalação
 anterior no mesmo perfil. Mantenha os arquivos pessoais fora da pasta do
 plugin e confira os projetos e as medições salvas em um perfil de teste.
@@ -103,7 +118,7 @@ remova informações privadas de logs e capturas de tela.
 
 ## English summary
 
-Geo Agrimensor 0.3.0 imports survey points and KML/KMZ, sets the UTM CRS,
+Geo Agrimensor 0.3.1 imports survey points and KML/KMZ, sets the UTM CRS,
 exchanges coordinates with GeoXYZ, measures layers, splits polygons and
 extracts selected features. It supports QGIS 3.44 through 3.44.99.
 KML/KMZ import requires GDAL with LIBKML. The project uses GPL-3.0-or-later

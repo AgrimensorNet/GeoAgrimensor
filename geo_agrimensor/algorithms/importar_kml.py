@@ -3,14 +3,13 @@
 from collections import defaultdict
 from pathlib import Path
 from uuid import uuid4
-from xml.etree import ElementTree as ET
 from zlib import error as ErroCompactacao
 from zipfile import BadZipFile, ZipFile
 
 from osgeo import gdal
 from qgis import utils
 from qgis.PyQt import sip
-from qgis.PyQt.QtCore import QMetaType
+from qgis.PyQt.QtCore import QByteArray, QMetaType, QXmlStreamReader, QXmlStreamWriter
 from qgis.PyQt.QtGui import QIcon
 from qgis.core import (
     Qgis,
@@ -34,15 +33,45 @@ from qgis.core import (
 
 _LIMITE = 64 * 1024 * 1024
 _TIPOS = {
-    Qgis.GeometryType.Point: ("POINTS", "Pontos", QgsWkbTypes.MultiPoint, QgsProcessing.TypeVectorPoint),
-    Qgis.GeometryType.Line: ("LINES", "Linhas", QgsWkbTypes.MultiLineString, QgsProcessing.TypeVectorLine),
-    Qgis.GeometryType.Polygon: ("POLYGONS", "Polígonos", QgsWkbTypes.MultiPolygon, QgsProcessing.TypeVectorPolygon),
+    Qgis.GeometryType.Point: ("POINTS", "Pontos", Qgis.WkbType.MultiPoint, Qgis.ProcessingSourceType.VectorPoint),
+    Qgis.GeometryType.Line: ("LINES", "Linhas", Qgis.WkbType.MultiLineString, Qgis.ProcessingSourceType.VectorLine),
+    Qgis.GeometryType.Polygon: ("POLYGONS", "Polígonos", Qgis.WkbType.MultiPolygon, Qgis.ProcessingSourceType.VectorPolygon),
 }
 
 
-class _XmlLocal(ET.TreeBuilder):
-    def doctype(self, name, pubid, system):
-        raise QgsProcessingException("KML inválido: declarações DTD não são permitidas.")
+def _xml_local(dados):
+    """Lê o XML sem resolver recursos externos e entrega apenas conteúdo local ao GDAL."""
+    leitor = QXmlStreamReader(dados)
+    saida = QByteArray()
+    escritor = QXmlStreamWriter(saida)
+    token = QXmlStreamReader.TokenType
+    raiz = False
+    while not leitor.atEnd():
+        tipo = leitor.readNext()
+        if tipo in (token.DTD, token.EntityReference):
+            raise QgsProcessingException("KML inválido: DTD e entidades XML não são permitidas.")
+        if tipo in (token.ProcessingInstruction, token.Comment):
+            continue
+        if tipo == token.StartElement:
+            nome = str(leitor.name())
+            if not raiz:
+                if nome != "kml":
+                    raise QgsProcessingException("Arquivo inválido: a raiz do documento deve ser kml.")
+                raiz = True
+            if nome in {"NetworkLink", "Link", "Url", "href", "styleUrl"}:
+                leitor.skipCurrentElement()
+                continue
+            if nome == "SchemaData":
+                escritor.writeStartElement(str(leitor.namespaceUri()), nome)
+                for atributo in leitor.attributes():
+                    if str(atributo.name()) != "schemaUrl" or str(atributo.value()).startswith("#"):
+                        escritor.writeAttribute(atributo)
+                continue
+        if tipo != token.Invalid:
+            escritor.writeCurrentToken(leitor)
+    if leitor.hasError() or not raiz:
+        raise QgsProcessingException(f"XML inválido: {leitor.errorString()}")
+    return bytes(saida)
 
 
 def _ler_kml(caminho):
@@ -67,18 +96,7 @@ def _ler_kml(caminho):
         raise QgsProcessingException("O documento KML está vazio.")
     if len(dados) > _LIMITE:
         raise QgsProcessingException("O documento KML excede 64 MiB.")
-    raiz = ET.fromstring(dados, parser=ET.XMLParser(target=_XmlLocal()))
-    if raiz.tag.rsplit("}", 1)[-1] != "kml":
-        raise QgsProcessingException("Arquivo inválido: a raiz do documento deve ser kml.")
-    # Somente conteúdo local. O driver nunca recebe o caminho do arquivo original.
-    for pai in raiz.iter():
-        for item in list(pai):
-            nome = item.tag.rsplit("}", 1)[-1]
-            if nome in {"NetworkLink", "Link", "Url", "href", "styleUrl"}:
-                pai.remove(item)
-            elif nome == "SchemaData" and not item.get("schemaUrl", "").startswith("#"):
-                item.attrib.pop("schemaUrl", None)
-    return ET.tostring(raiz, encoding="utf-8", xml_declaration=True)
+    return _xml_local(dados)
 
 
 def _partes(geometria):
@@ -235,7 +253,7 @@ class ImportarKmlAlgorithm(QgsProcessingAlgorithm):
             raise QgsProcessingException("Selecione um SRC de destino válido.")
         try:
             grupos = _ler_feicoes(_ler_kml(caminho), feedback)
-        except (OSError, BadZipFile, ET.ParseError, RuntimeError, ValueError,
+        except (OSError, BadZipFile, RuntimeError, ValueError,
                 LookupError, NotImplementedError, RecursionError, ErroCompactacao) as erro:
             raise QgsProcessingException(f"Arquivo KML/KMZ inválido ou ilegível: {erro}") from erro
         if feedback.isCanceled():
@@ -276,7 +294,7 @@ class ImportarKmlAlgorithm(QgsProcessingAlgorithm):
                 feicao = QgsFeature(campos)
                 feicao.setGeometry(geometria)
                 feicao.setAttributes([atributos.get(nome) for nome in nomes])
-                if not sink.addFeature(feicao, QgsFeatureSink.FastInsert):
+                if not sink.addFeature(feicao, QgsFeatureSink.Flag.FastInsert):
                     raise QgsProcessingException(f"Falha ao gravar {titulo}: {sink.lastError()}")
             sink.finalize()
             resultados[chave] = destino

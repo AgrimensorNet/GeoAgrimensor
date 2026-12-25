@@ -2,7 +2,7 @@
 name=Geo Agrimensor
 qgisMinimumVersion=3.44
 description=Agrimensura: pontos, SRC UTM, GeoXYZ, medições, divisão de polígonos, KML/KMZ e extração de feições. Surveying: points, UTM CRS, GeoXYZ, measurements, polygon splitting, KML/KMZ and feature extraction.
-version=0.3.0
+version=0.3.1
 author=Wermison Sousa
 email=wermison@agrimensor.net
 about=Geo Agrimensor · Tecnologia aplicada à agrimensura.
@@ -28,5 +28,6 @@ tracker=https://github.com/AgrimensorNet/GeoAgrimensor/issues
 repository=https://github.com/AgrimensorNet/GeoAgrimensor
 qgisMaximumVersion=3.44.99
 tags=GeoAgrimensor, Geo Agrimensor, agrimensura, topografia, surveying, topography, pontos, points, coordenadas, coordinates, SRC, CRS, UTM, GeoXYZ, medição, measurement, divisão de polígonos, polygon splitting, KML, KMZ, feições selecionadas, selected features
-changelog=0.3.0 — Geo Agrimensor: GeoXYZ, importação KML/KMZ, extração de feições selecionadas, rótulos por código e acesso ao canal oficial. Mantém os IDs do Processing da versão 0.2.1.
+changelog=0.3.1 — Leitura XML segura para KML/KMZ e atualização das enumerações Qt e QGIS.
+	0.3.0 — Geo Agrimensor: GeoXYZ, importação KML/KMZ, extração de feições selecionadas, rótulos por código e acesso ao canal oficial. Mantém os IDs do Processing da versão 0.2.1.
 

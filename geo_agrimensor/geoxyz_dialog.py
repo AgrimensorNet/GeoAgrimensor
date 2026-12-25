@@ -126,7 +126,7 @@ class GeoXYZDialog(QDialog):
         self.tipo_destino.addItems(["Camada temporária", "Salvar em GeoPackage"])
         formulario.addRow("Destino:", self.tipo_destino)
         self.arquivo_saida = QgsFileWidget(aba_importar)
-        self.arquivo_saida.setStorageMode(QgsFileWidget.SaveFile)
+        self.arquivo_saida.setStorageMode(QgsFileWidget.StorageMode.SaveFile)
         self.arquivo_saida.setFilter("GeoPackage (*.gpkg)")
         formulario.addRow("Arquivo GeoPackage:", self.arquivo_saida)
 
@@ -236,7 +236,7 @@ class GeoXYZDialog(QDialog):
             camada_ativa is not None
             and hasattr(camada_ativa, "wkbType")
             and QgsWkbTypes.geometryType(camada_ativa.wkbType())
-            == QgsWkbTypes.PointGeometry
+            == Qgis.GeometryType.Point
         ):
             self.camada_exportacao.setLayer(camada_ativa)
 
@@ -336,10 +336,10 @@ class GeoXYZDialog(QDialog):
             self,
             "Confirmar substituição",
             f'O arquivo "{destino}" já existe. Deseja substituí-lo?',
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
         )
-        return resposta == QMessageBox.Yes
+        return resposta == QMessageBox.StandardButton.Yes
 
     def importar(self):
         try:
@@ -483,8 +483,8 @@ class GeoXYZDialog(QDialog):
         incompatíveis = []
         for camada in QgsProject.instance().mapLayers().values():
             if hasattr(camada, "wkbType") and camada.wkbType() not in (
-                QgsWkbTypes.Point,
-                QgsWkbTypes.PointZ,
+                Qgis.WkbType.Point,
+                Qgis.WkbType.PointZ,
             ):
                 incompatíveis.append(camada)
         self.camada_exportacao.setExceptedLayerList(incompatíveis)
@@ -601,10 +601,10 @@ class GeoXYZDialog(QDialog):
                 self,
                 "Confirmar substituição",
                 f'O arquivo "{destino}" já existe. Deseja substituí-lo?',
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
             )
-            if resposta != QMessageBox.Yes:
+            if resposta != QMessageBox.StandardButton.Yes:
                 return
         try:
             destino.write_text(texto, encoding="utf-8")

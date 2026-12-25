@@ -112,7 +112,7 @@ def _aneis_geometria(geometria):
         if geometria.isMultipart()
         else [abstrata]
     )
-    if tipo == QgsWkbTypes.PolygonGeometry:
+    if tipo == Qgis.GeometryType.Polygon:
         partes = []
         for poligono in geometrias:
             aneis = [list(poligono.exteriorRing().points())]
@@ -122,7 +122,7 @@ def _aneis_geometria(geometria):
             )
             partes.append(aneis)
         return partes, True
-    if tipo == QgsWkbTypes.LineGeometry:
+    if tipo == Qgis.GeometryType.Line:
         return [[list(linha.points())] for linha in geometrias], False
     raise ErroMedicaoSgl("Somente linhas e polígonos podem ser medidos em SGL.")
 

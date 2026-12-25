@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from qgis.PyQt.QtGui import QIcon
-from qgis.core import QgsProcessingAlgorithm, QgsProcessingException, QgsProject
+from qgis.core import Qgis, QgsProcessingAlgorithm, QgsProcessingException, QgsProject
 
 from ..utm_crs import ErroDefinicaoSrcUtm, definir_src_projeto_em_utm
 
@@ -39,7 +39,7 @@ class DefinirSrcUtmAlgorithm(QgsProcessingAlgorithm):
         return QIcon(str(caminho))
 
     def flags(self):
-        return super().flags() | QgsProcessingAlgorithm.FlagNoThreading
+        return super().flags() | Qgis.ProcessingAlgorithmFlag.NoThreading
 
     def createInstance(self):
         return DefinirSrcUtmAlgorithm(self.iface)

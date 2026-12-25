@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from qgis.PyQt.QtGui import QIcon
-from qgis.core import QgsProcessingAlgorithm, QgsProcessingException
+from qgis.core import Qgis, QgsProcessingAlgorithm, QgsProcessingException
 
 
 class GeoXYZAlgorithm(QgsProcessingAlgorithm):
@@ -36,7 +36,7 @@ class GeoXYZAlgorithm(QgsProcessingAlgorithm):
         return QIcon(str(caminho))
 
     def flags(self):
-        return super().flags() | QgsProcessingAlgorithm.FlagNoThreading
+        return super().flags() | Qgis.ProcessingAlgorithmFlag.NoThreading
 
     def createInstance(self):
         return GeoXYZAlgorithm(self.abrir_dialogo)

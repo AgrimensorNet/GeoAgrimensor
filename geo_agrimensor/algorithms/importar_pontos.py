@@ -18,7 +18,6 @@ from qgis.core import (
     QgsPalLayerSettings,
     QgsPoint,
     QgsPointXY,
-    QgsProcessing,
     QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingLayerPostProcessorInterface,
@@ -30,7 +29,6 @@ from qgis.core import (
     QgsProject,
     QgsTextBufferSettings,
     QgsVectorLayerSimpleLabeling,
-    QgsWkbTypes,
 )
 
 from .column_mapping import sugerir_campo
@@ -52,7 +50,7 @@ def _rotular_codigo(camada, campo):
     formato = configuracao.format()
     buffer = QgsTextBufferSettings()
     buffer.setEnabled(True)
-    buffer.setColor(QColor(Qt.white))
+    buffer.setColor(QColor(Qt.GlobalColor.white))
     buffer.setSize(0.8)
     buffer.setSizeUnit(Qgis.RenderUnit.Millimeters)
     formato.setBuffer(buffer)
@@ -136,7 +134,7 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
             QgsProcessingParameterFeatureSource(
                 self.INPUT,
                 "Tabela de pontos",
-                [QgsProcessing.TypeVector],
+                [Qgis.ProcessingSourceType.Vector],
             )
         )
         self.addParameter(
@@ -191,7 +189,7 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
             QgsProcessingParameterFeatureSink(
                 self.OUTPUT,
                 "Camada de pontos de saída",
-                QgsProcessing.TypeVectorPoint,
+                Qgis.ProcessingSourceType.VectorPoint,
             )
         )
 
@@ -421,7 +419,7 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
             )
 
         possui_z = campo_z is not None
-        tipo_geometria = QgsWkbTypes.PointZ if possui_z else QgsWkbTypes.Point
+        tipo_geometria = Qgis.WkbType.PointZ if possui_z else Qgis.WkbType.Point
         campos_saida = QgsFields(campos)
         indice_codigo = campos.indexOf(campo_codigo) if campo_codigo else -1
         converter_codigo = (
@@ -458,7 +456,7 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
                 feature.setGeometry(QgsGeometry(QgsPoint(valores[0], valores[1], valores[2])))
             else:
                 feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(valores[0], valores[1])))
-            if not sink.addFeature(feature, QgsFeatureSink.FastInsert):
+            if not sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert):
                 raise QgsProcessingException("Falha ao gravar uma feiçã na camada de saída.")
             if total:
                 feedback.setProgress(int((posicao + 1) * 100 / total))
