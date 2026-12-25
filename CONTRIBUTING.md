@@ -15,10 +15,11 @@ request. Para mudanças de comportamento, cubra o caso alterado com os testes
 pertinentes.
 
 Execute os testes a partir da raiz do repositório, usando o Python do QGIS com
-PyQGIS e Processing disponíveis. O ambiente de referência é QGIS 3.44.8.
+PyQGIS e Processing disponíveis. O ambiente de referência é QGIS LTR 3.44.16.
+A faixa declarada é 3.44 a 3.44.99. Para KML/KMZ, use GDAL com LIBKML.
 
 ```sh
-python -m unittest tests.test_importar_pontos
+python -m unittest discover -s tests -p test_importar_pontos.py
 python -m unittest discover -s tests
 ```
 

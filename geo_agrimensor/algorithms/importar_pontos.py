@@ -4,24 +4,32 @@ import math
 from pathlib import Path
 import re
 
-from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt import sip
+from qgis.PyQt.QtCore import QMetaType, Qt
+from qgis.PyQt.QtGui import QColor, QIcon
 from qgis.core import (
+    Qgis,
     QgsCoordinateReferenceSystem,
     QgsFeature,
     QgsFeatureSink,
+    QgsField,
     QgsFields,
     QgsGeometry,
+    QgsPalLayerSettings,
     QgsPoint,
     QgsPointXY,
     QgsProcessing,
     QgsProcessingAlgorithm,
     QgsProcessingException,
+    QgsProcessingLayerPostProcessorInterface,
     QgsProcessingParameterCrs,
     QgsProcessingParameterEnum,
     QgsProcessingParameterFeatureSink,
     QgsProcessingParameterFeatureSource,
     QgsProcessingParameterField,
     QgsProject,
+    QgsTextBufferSettings,
+    QgsVectorLayerSimpleLabeling,
     QgsWkbTypes,
 )
 
@@ -35,6 +43,45 @@ _GMS_PATTERN = re.compile(
 )
 
 
+def _rotular_codigo(camada, campo):
+    configuracao = QgsPalLayerSettings()
+    configuracao.enabled = True
+    configuracao.fieldName = campo
+    configuracao.isExpression = False
+    configuracao.placement = Qgis.LabelPlacement.AroundPoint
+    formato = configuracao.format()
+    buffer = QgsTextBufferSettings()
+    buffer.setEnabled(True)
+    buffer.setColor(QColor(Qt.white))
+    buffer.setSize(0.8)
+    buffer.setSizeUnit(Qgis.RenderUnit.Millimeters)
+    formato.setBuffer(buffer)
+    configuracao.setFormat(formato)
+    camada.setLabeling(QgsVectorLayerSimpleLabeling(configuracao))
+    camada.setLabelsEnabled(True)
+    camada.triggerRepaint()
+
+
+class _RotulagemCodigo(QgsProcessingLayerPostProcessorInterface):
+    # O QGIS assume a propriedade do objeto C++, mas o callback Python
+    # precisa permanecer vivo até a carga da camada no projeto.
+    _pendentes = set()
+
+    def __init__(self, campo):
+        super().__init__()
+        self.campo = campo
+        self._pendentes.difference_update(
+            [item for item in self._pendentes if sip.isdeleted(item)]
+        )
+        self._pendentes.add(self)
+
+    def postProcessLayer(self, layer, context, feedback):
+        try:
+            _rotular_codigo(layer, self.campo)
+        finally:
+            self._pendentes.discard(self)
+
+
 class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
     """Converte registros tabulares em Point ou PointZ sem reprojetar."""
 
@@ -42,6 +89,7 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
     X_FIELD = "X_FIELD"
     Y_FIELD = "Y_FIELD"
     Z_FIELD = "Z_FIELD"
+    CODE_FIELD = "CODE_FIELD"
     DECIMAL_SEPARATOR = "DECIMAL_SEPARATOR"
     CRS = "CRS"
     OUTPUT = "OUTPUT"
@@ -65,7 +113,9 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
             "de texto, configure delimitador, cabeçalho, codificação e "
             "separador decimal ao carregar a tabela no QGIS. Para planilhas "
             "com mais de uma aba, carregue a aba desejada.\n\n"
-            "Selecione os campos X e Y e, opcionalmente, Z. Se X ou Y ficar "
+            "Selecione os campos X e Y e, opcionalmente, Z. Para rotular os pontos, "
+            "selecione o campo Código. Carregue os códigos como texto para preservar "
+            "zeros à esquerda. Se X ou Y ficar "
             "sem seleção, a ferramenta usa uma sugestão apenas quando o "
             "nome do campo for inequívoco. O SRC informado deve descrever as "
             "coordenadas de entrada; nenhuma reprojeção é realizada. A "
@@ -94,7 +144,6 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
                 self.X_FIELD,
                 "Coordenada X / Este / Longitude",
                 parentLayerParameterName=self.INPUT,
-                optional=True,
             )
         )
         self.addParameter(
@@ -102,13 +151,20 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
                 self.Y_FIELD,
                 "Coordenada Y / Norte / Latitude",
                 parentLayerParameterName=self.INPUT,
-                optional=True,
             )
         )
         self.addParameter(
             QgsProcessingParameterField(
                 self.Z_FIELD,
-                "Coordenada Z / Altitude (opcional)",
+                "Coordenada Z / Altitude",
+                parentLayerParameterName=self.INPUT,
+                optional=True,
+            )
+        )
+        self.addParameter(
+            QgsProcessingParameterField(
+                self.CODE_FIELD,
+                "Código",
                 parentLayerParameterName=self.INPUT,
                 optional=True,
             )
@@ -138,6 +194,20 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
                 QgsProcessing.TypeVectorPoint,
             )
         )
+
+    def checkParameterValues(self, parameters, context):
+        # Projetos anteriores podem omitir X ou Y quando o nome é inequívoco.
+        if not parameters.get(self.X_FIELD) or not parameters.get(self.Y_FIELD):
+            source = self.parameterAsSource(parameters, self.INPUT, context)
+            if source is not None:
+                parameters = dict(parameters)
+                nomes = source.fields().names()
+                for chave, papel in ((self.X_FIELD, "X"), (self.Y_FIELD, "Y")):
+                    if not parameters.get(chave):
+                        sugestao = sugerir_campo(nomes, papel)
+                        if sugestao:
+                            parameters[chave] = sugestao
+        return super().checkParameterValues(parameters, context)
 
     @staticmethod
     def _resolver_campo(selecionado, nomes, papel, obrigatorio):
@@ -296,6 +366,9 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
         campo_z = self._resolver_campo(
             campo_z_selecionado, nomes, "Z", False
         ) if campo_z_selecionado else None
+        campo_codigo = self.parameterAsString(parameters, self.CODE_FIELD, context)
+        if campo_codigo:
+            campo_codigo = self._resolver_campo(campo_codigo, nomes, "Código", False)
         usados = [campo_x, campo_y] + ([campo_z] if campo_z else [])
         if len(set(usados)) != len(usados):
             raise QgsProcessingException("X, Y e Z devem usar campos diferentes.")
@@ -349,11 +422,24 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
 
         possui_z = campo_z is not None
         tipo_geometria = QgsWkbTypes.PointZ if possui_z else QgsWkbTypes.Point
+        campos_saida = QgsFields(campos)
+        indice_codigo = campos.indexOf(campo_codigo) if campo_codigo else -1
+        converter_codigo = (
+            indice_codigo >= 0
+            and campos.at(indice_codigo).type() != QMetaType.Type.QString
+        )
+        if converter_codigo:
+            campos_saida = QgsFields()
+            for indice, campo in enumerate(campos):
+                if indice == indice_codigo:
+                    campo = QgsField(campo_codigo, QMetaType.Type.QString)
+                campos_saida.append(campo)
+
         (sink, destino) = self.parameterAsSink(
             parameters,
             self.OUTPUT,
             context,
-            QgsFields(campos),
+            campos_saida,
             tipo_geometria,
             crs,
         )
@@ -364,7 +450,9 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
         for posicao, ((_, atributos), valores) in enumerate(zip(registros, coordenadas)):
             if feedback.isCanceled():
                 break
-            feature = QgsFeature(campos)
+            feature = QgsFeature(campos_saida)
+            if converter_codigo and not value_is_null(atributos[indice_codigo]):
+                atributos[indice_codigo] = str(atributos[indice_codigo])
             feature.setAttributes(atributos)
             if possui_z:
                 feature.setGeometry(QgsGeometry(QgsPoint(valores[0], valores[1], valores[2])))
@@ -374,6 +462,15 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
                 raise QgsProcessingException("Falha ao gravar uma feiçã na camada de saída.")
             if total:
                 feedback.setProgress(int((posicao + 1) * 100 / total))
+
+        if campo_codigo:
+            if context.willLoadLayerOnCompletion(destino):
+                detalhes = context.layerToLoadOnCompletionDetails(destino)
+                detalhes.setPostProcessor(_RotulagemCodigo(campo_codigo))
+            else:
+                camada = context.temporaryLayerStore().mapLayer(destino)
+                if camada is not None:
+                    _rotular_codigo(camada, campo_codigo)
 
         return {self.OUTPUT: destino}
 

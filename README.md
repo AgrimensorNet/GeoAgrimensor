@@ -1,26 +1,37 @@
-# Geo Agrimensor — GeoTools Free
+# Geo Agrimensor 0.3.0
 
-**Agrimensor.net · Tecnologia aplicada à agrimensura.**
+**Tecnologia aplicada à agrimensura**
 
-Geo Agrimensor é um plugin para QGIS que reúne ferramentas de agrimensura para
-importar pontos, configurar o SRC do projeto, medir geometrias e dividir
-polígonos. Esta árvore corresponde à edição **GeoTools Free 0.2.1**.
+Desenvolvido por Wermison Sousa
+
+O Geo Agrimensor (GeoAgrimensor) reúne sete ferramentas gratuitas de
+agrimensura e topografia para o QGIS. A pasta [geo_agrimensor](geo_agrimensor/)
+contém o código-fonte da edição 0.3.0.
 
 ## Ferramentas
 
 | Ferramenta | O que faz |
 | --- | --- |
 | Importar Pontos | Converte tabelas abertas no QGIS, incluindo TXT, CSV, XLS, XLSX e ODS, em pontos 2D ou 3D. Aceita coordenadas geográficas em graus, minutos e segundos e preserva os atributos de entrada. |
+| GeoXYZ | Importa pontos por coordenadas ou WKT e exporta pontos selecionados para WKT ou TXT. |
 | Definir SRC em UTM | Configura o SRC do projeto em SIRGAS 2000 / UTM de acordo com o centro do mapa ativo. O SRC das camadas é preservado. |
 | Medir Camadas | Calcula comprimento de linhas e área e perímetro de polígonos pelos métodos Cartesiano / UTM, Elipsoidal (GRS80) e SGL. Apresenta as medições em campos virtuais dinâmicos. |
 | Dividir Polígonos | Divide por partes iguais, área desejada ou porcentagem, com cortes paralelos a uma linha de referência. Em Área desejada, permite gerar parcelas sucessivas. Oferece cálculo Cartesiano / UTM, Elipsoidal (GRS80) e SGL. |
+| Importar KML/KMZ | Separa pontos, linhas e polígonos em camadas e permite escolher o SRC de destino. |
+| Extrair Feições Selecionadas | Cria uma camada temporária com as feições selecionadas, no SRC original ou em outro SRC escolhido pelo usuário. |
+
+Para rotular os pontos na importação, selecione o campo opcional **Código**.
+Carregue os códigos como texto para preservar zeros à esquerda.
+
+O botão no fim da barra e a opção **Geo Agrimensor → Canal oficial no YouTube**
+abrem o [canal oficial](https://www.youtube.com/@GeoAgrimensor) no navegador
+quando o usuário clica.
 
 ## Instalação no QGIS
 
-A faixa declarada é **QGIS 3.44.x**. Os testes manuais da edição Free foram
-aprovados no **QGIS 3.44.8 e 3.44.16**, no mesmo computador Windows.
-O plugin usa os recursos do QGIS e da biblioteca padrão do Python. As instruções
-abaixo pressupõem que você tenha uma cópia do código ou um pacote ZIP do plugin.
+Os metadados declaram **QGIS 3.44 a 3.44.99**. A edição 0.3.0 foi
+validada no QGIS LTR 3.44.16 no Windows. O plugin usa Python, PyQGIS
+e Processing. A importação KML/KMZ requer o driver **LIBKML** do GDAL.
 
 ### Instalação manual
 
@@ -38,21 +49,21 @@ abaixo pressupõem que você tenha uma cópia do código ou um pacote ZIP do plu
 2. No QGIS, abra **Complementos → Gerenciar e Instalar Complementos → Instalar
    a partir de ZIP**, selecione o arquivo e ative o plugin.
 
-As ferramentas ficam no menu **Geo Agrimensor → GeoTools** e na Caixa de
-Ferramentas do Processing. As ferramentas interativas usam o mapa do QGIS.
+As sete ferramentas ficam na barra e no menu **Geo Agrimensor → GeoTools**.
+A Caixa de Ferramentas do Processing oferece os seis algoritmos do provedor.
+A extração de feições usa os algoritmos nativos do QGIS pelo menu ou pela barra.
 Consulte também o [manual de complementos do QGIS](https://docs.qgis.org/3.44/en/docs/user_manual/plugins/plugins.html).
 
-## Migração da versão pública 0.1.0
+## Atualização de versões anteriores
 
-O GeoTools Free usa o mesmo identificador de instalação, `geo_agrimensor`, e
-substitui a instalação anterior. Guarde projetos, modelos e demais arquivos
-pessoais fora da pasta instalada do plugin. Teste a migração em um perfil
-separado e confira os projetos e as medições salvas após a troca.
+A edição 0.3.0 mantém a pasta e o provedor `geo_agrimensor` e os IDs dos
+quatro algoritmos da versão 0.2.1. A atualização substitui a instalação
+anterior no mesmo perfil. Mantenha os arquivos pessoais fora da pasta do
+plugin e confira os projetos e as medições salvas em um perfil de teste.
 
-Os IDs dos quatro algoritmos mantidos foram preservados. Fluxos do Processing
-que chamem GeoXYZ ou Memorial Descritivo precisam de uma edição que inclua essas
-ferramentas. Os documentos já exportados permanecem nos locais onde foram
-salvos. [Release público 0.1.0](https://github.com/AgrimensorNet/GeoAgrimensor/releases/tag/v0.1.0)
+O GeoXYZ volta a usar `geo_agrimensor:geoxyz`. A importação KML/KMZ usa
+`geo_agrimensor:importar_kml`. Para fluxos antigos com Memorial Descritivo,
+consulte o [histórico da versão 0.1.0](https://github.com/AgrimensorNet/GeoAgrimensor/releases/tag/v0.1.0).
 
 ## Limitações técnicas
 
@@ -60,6 +71,9 @@ salvos. [Release público 0.1.0](https://github.com/AgrimensorNet/GeoAgrimensor/
   entrada, sem reprojeção. Coordenadas em graus, minutos e segundos exigem um SRC
   geográfico. Definir SRC em UTM depende da disponibilidade do SRC SIRGAS 2000
   para o fuso e o hemisfério do centro do mapa.
+- **KML/KMZ.** A leitura usa o documento `doc.kml` na raiz do KMZ ou o
+  único KML do pacote. O limite descompactado é de 64 MiB. Links externos
+  são ignorados.
 - **SGL.** Exige alturas elipsoidais finitas, em metros, nos vértices. A divisão
   interpola a altura dos novos vértices ao longo dos segmentos de origem. As
   alturas interpoladas são estimativas.
@@ -89,9 +103,8 @@ remova informações privadas de logs e capturas de tela.
 
 ## English summary
 
-Geo Agrimensor — GeoTools Free imports survey points, sets the project CRS to
-SIRGAS 2000 / UTM, measures vector layers and divides polygons. The declared
-QGIS range is 3.44.x. Manual testing passed on QGIS 3.44.8 and 3.44.16 on
-the same Windows computer.
-The project uses GPL-3.0-or-later and preserves the MIT notice for a reused
-component.
+Geo Agrimensor 0.3.0 imports survey points and KML/KMZ, sets the UTM CRS,
+exchanges coordinates with GeoXYZ, measures layers, splits polygons and
+extracts selected features. It supports QGIS 3.44 through 3.44.99.
+KML/KMZ import requires GDAL with LIBKML. The project uses GPL-3.0-or-later
+and preserves the MIT notice for the adapted column mapping component.

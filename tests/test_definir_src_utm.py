@@ -175,17 +175,26 @@ class InterfacePluginTest(unittest.TestCase):
                 [
                     plugin.action_importar_pontos,
                     plugin.action_definir_utm,
+                    plugin.action_geoxyz,
                     plugin.action_medir_camadas,
                     plugin.action_dividir_poligonos,
+                    plugin.action_importar_kml,
+                    plugin.action_extrair_selecao,
+                    plugin.action_youtube,
                 ],
             )
+            self.assertIn(plugin.action_youtube, plugin.menu.actions())
             self.assertEqual(
                 plugin.menu_geotools.actions(),
                 [
                     plugin.action_importar_pontos,
                     plugin.action_definir_utm,
+                    plugin.action_geoxyz,
                     plugin.action_medir_camadas,
                     plugin.action_dividir_poligonos,
+                    plugin.action_importar_kml,
+                    plugin.action_extrair_selecao,
+                    plugin.action_extrair_outro_src,
                 ],
             )
             self.assertEqual(plugin.action_importar_pontos.toolTip(), "Importar Pontos")
@@ -228,6 +237,11 @@ class InterfacePluginTest(unittest.TestCase):
         self.assertIsNone(plugin.action_medir_camadas)
         self.assertIsNone(plugin.action_dividir_poligonos)
         self.assertIsNone(plugin.action_memorial_descritivo)
+        self.assertIsNone(plugin.action_geoxyz)
+        self.assertIsNone(plugin.action_importar_kml)
+        self.assertIsNone(plugin.action_extrair_selecao)
+        self.assertIsNone(plugin.action_extrair_outro_src)
+        self.assertIsNone(plugin.action_youtube)
         self.assertIsNone(plugin.medicao_refresher)
         self.assertLess(
             QgsExpression.functionIndex("geo_agrimensor_elip_measure"), 0
@@ -250,12 +264,18 @@ class InterfacePluginTest(unittest.TestCase):
             ]
             acoes = plugin.toolbar.actions()
             self.assertEqual(len(barras), 1)
-            self.assertEqual(len(acoes), 4)
-            self.assertEqual(acoes[0].objectName(), "GeoAgrimensorImportarPontosAction")
-            self.assertEqual(acoes[1].objectName(), "GeoAgrimensorDefinirSrcUtmAction")
-            self.assertEqual(acoes[2].objectName(), "GeoAgrimensorMedirCamadasAction")
             self.assertEqual(
-                acoes[3].objectName(), "GeoAgrimensorDividirPoligonosAction"
+                [acao.objectName() for acao in acoes],
+                [
+                    "GeoAgrimensorImportarPontosAction",
+                    "GeoAgrimensorDefinirSrcUtmAction",
+                    "GeoAgrimensorGeoXYZAction",
+                    "GeoAgrimensorMedirCamadasAction",
+                    "GeoAgrimensorDividirPoligonosAction",
+                    "GeoAgrimensorImportarKmlAction",
+                    "GeoAgrimensorExtrairSelecaoAction",
+                    "GeoAgrimensorYouTubeAction",
+                ],
             )
         finally:
             plugin.unload()

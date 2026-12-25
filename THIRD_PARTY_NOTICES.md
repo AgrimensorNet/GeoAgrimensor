@@ -47,7 +47,7 @@ O responsável pelo projeto declarou que o Geo Agrimensor foi desenvolvido por
 iniciativa própria, com auxílio de inteligência artificial, e que os seis
 ícones foram desenvolvidos para o projeto. Autorizou a distribuição sob
 `GPL-3.0-or-later` e informou que não conhece restrições contratuais adicionais.
-Agrimensor.net é a assinatura do projeto.
+Na época dessa revisão, Agrimensor.net era a assinatura do projeto.
 
 A comparação com o módulo original do Agrimensor Tools confirmou o
 reaproveitamento da normalização de nomes e dos aliases de coordenadas X, Y e

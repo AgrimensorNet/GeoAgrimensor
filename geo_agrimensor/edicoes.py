@@ -5,7 +5,13 @@ from dataclasses import dataclass
 
 IDENTIFICADOR_FREE = "geo_agrimensor"
 IDENTIFICADOR_PRO = "geo_agrimensor_pro"
+IDENTIFICADOR_LAYOUTS = "geo_agrimensor_layouts"
+IDENTIFICADOR_MEMORIAL = "geo_agrimensor_memorial"
 ID_PROVEDOR = "geo_agrimensor"
+PROVEDORES_INDEPENDENTES = {
+    "geolayouts": IDENTIFICADOR_LAYOUTS,
+    "geomemorial": IDENTIFICADOR_MEMORIAL,
+}
 EDICAO_PADRAO = "free"
 
 
@@ -13,7 +19,7 @@ EDICAO_PADRAO = "free"
 class Ferramenta:
     id: str
     titulo: str
-    classe_algoritmo: str
+    classe_algoritmo: str | None
     sufixo_acao: str
     nome_objeto: str
     metodo: str
@@ -34,6 +40,10 @@ _FERRAMENTAS = (
                "medir_camadas", "MedirCamadas", "_abrir_medir_camadas"),
     Ferramenta("dividir_poligonos", "Dividir Polígonos", "DividirPoligonosAlgorithm",
                "dividir_poligonos", "DividirPoligonos", "_abrir_dividir_poligonos"),
+    Ferramenta("importar_kml", "Importar KML/KMZ", "ImportarKmlAlgorithm",
+               "importar_kml", "ImportarKml", "_abrir_importar_kml"),
+    Ferramenta("extrair_selecao", "Extrair Feições Selecionadas", None,
+               "extrair_selecao", "ExtrairSelecao", "_extrair_selecao"),
     Ferramenta("memorial_descritivo", "Memorial Descritivo", "MemorialDescritivoAlgorithm",
                "memorial_descritivo", "MemorialDescritivo", "_abrir_memorial_descritivo",
                dialogo=("memorial_descritivo_dialog", "MemorialDescritivoDialog")),
@@ -42,10 +52,12 @@ _FERRAMENTAS = (
                dialogo=("modelos_impressao_dialog", "ModelosImpressaoDialog")),
 )
 
-_FREE = frozenset(("importar_pontos", "definir_src_utm", "medir_camadas", "dividir_poligonos"))
+_FREE = frozenset(("importar_pontos", "definir_src_utm", "geoxyz", "medir_camadas",
+                   "dividir_poligonos", "importar_kml", "extrair_selecao"))
 _EDICOES = {
     "free": _FREE,
-    "geolayouts": _FREE | {"modelos_impressao"},
+    "geolayouts": frozenset(("modelos_impressao",)),
+    "geomemorial": frozenset(("memorial_descritivo",)),
     "completo": frozenset(ferramenta.id for ferramenta in _FERRAMENTAS),
 }
 

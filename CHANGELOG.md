@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## 0.3.0 — Geo Agrimensor
+
+- Reúne Importar Pontos, Definir SRC em UTM, GeoXYZ, Medir Camadas,
+  Dividir Polígonos, Importar KML/KMZ e Extrair Feições Selecionadas.
+- Preserva os identificadores da versão 0.2.1. Importar Pontos permite
+  rotular pelos códigos da tabela. A ativação aceita uma camada raster ativa.
+- KML/KMZ usa GDAL com LIBKML e enquadra as camadas importadas.
+  A extração mantém o SRC original ou reprojeta a seleção em uma cópia.
+- Atualiza a identidade, os créditos de Wermison Sousa e os metadados
+  bilíngues. A pesquisa aceita Geo Agrimensor e GeoAgrimensor.
+  O canal oficial no YouTube abre pelo botão ou pelo menu.
+- Declara QGIS 3.44 a 3.44.99 e registra a validação no QGIS LTR 3.44.16.
+
 ## 0.2.1 — Correção de classificação
 
 - Define a edição estável como `experimental=False` nos metadados do catálogo

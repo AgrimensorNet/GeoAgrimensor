@@ -1,40 +1,37 @@
-# Geo Agrimensor — GeoTools Free
+# Geo Agrimensor
 
-Agrimensor.net · Tecnologia aplicada à agrimensura.
+Geo Agrimensor · Tecnologia aplicada à agrimensura.
+Desenvolvido por Wermison Sousa
 
-Versão 0.2.1. Versão corretiva. Faixa declarada: QGIS 3.44.x. Testes manuais da edição Free aprovados em QGIS 3.44.8 e 3.44.16 no mesmo computador Windows.
+Versão 0.3.0. QGIS 3.44 ou posterior compatível, validado no QGIS LTR 3.44.16.
 
 ## Ferramentas
 
 - Importar Pontos
 - Definir SRC em UTM
+- GeoXYZ — importação, seleção e exportação de pontos.
 - Medir Camadas
 - Dividir Polígonos
+- Importar KML/KMZ
+- Extrair Feições Selecionadas
 
 ## Instalação
 
-Em um perfil de teste do QGIS, desative a outra edição do Geo Agrimensor antes de usar **Complementos → Gerenciar e Instalar Complementos → Instalar a partir de ZIP**. Mantenha projetos, QPTs e logomarcas fora da pasta instalada do plugin.
+Em um perfil de teste do QGIS, desative a outra edição do Geo Agrimensor que usa o provedor `geo_agrimensor` antes de instalar este pacote.
+Use **Complementos → Gerenciar e Instalar Complementos → Instalar a partir de ZIP**. Mantenha projetos, QPTs e logomarcas fora da pasta instalada do plugin.
 
 ## Limitações
 
 - A divisão reserva campos de saída como `parcela_id`. Renomeie campos de entrada conflitantes em uma cópia da camada antes de redividir.
 - O cálculo SGL requer alturas elipsoidais válidas nos vértices.
+- KML/KMZ requer GDAL com LIBKML. O KMZ deve conter doc.kml na raiz ou um único KML. O limite descompactado é de 64 MiB. Links externos são ignorados.
 
-## Migração da versão pública 0.1.0
+## Compatibilidade com projetos existentes
 
-Faça uma cópia dos projetos, modelos e demais arquivos do usuário, especialmente os que estiverem na pasta instalada do plugin. Teste a migração em um perfil separado antes de atualizar o perfil de trabalho.
+O Geo Agrimensor usa a pasta e o provedor `geo_agrimensor`. A instalação substitui a edição anterior no mesmo perfil. Use um perfil de teste para preservar a instalação de trabalho.
 
-O ZIP Free usa a mesma pasta de instalação da versão pública 0.1.0 (`geo_agrimensor`). Ao instalar o ZIP, a versão anterior é substituída. Depois da troca, confira os projetos e as medições salvas.
-
-Os identificadores dos quatro algoritmos mantidos foram preservados. Modelos e fluxos do Processing que chamem GeoXYZ ou Memorial Descritivo precisam da edição que inclui essas ferramentas. Os documentos já exportados permanecem disponíveis nos locais onde foram salvos.
+Os quatro algoritmos existentes mantêm seus IDs. O GeoXYZ usa `geo_agrimensor:geoxyz`. Importar KML/KMZ usa `geo_agrimensor:importar_kml`. A extração usa os algoritmos nativos de seleção e reprojeção do QGIS. O botão do YouTube abre o canal oficial no navegador somente ao clicar. O GeoLayouts e o GeoMemorial podem funcionar no mesmo perfil com seus provedores próprios.
 
 ## Licença
 
 Código-fonte distribuído com o plugin sob GPL-3.0-or-later. Consulte [LICENSE](LICENSE) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), que preserva o aviso MIT aplicável.
-
-## Projeto e versão anterior
-
-- [Projeto e código-fonte](https://github.com/AgrimensorNet/GeoAgrimensor)
-- [Rastreador de problemas](https://github.com/AgrimensorNet/GeoAgrimensor/issues)
-- [Release público 0.1.0](https://github.com/AgrimensorNet/GeoAgrimensor/releases/tag/v0.1.0)
-- [Histórico de versões](CHANGELOG.md)

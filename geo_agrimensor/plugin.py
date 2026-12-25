@@ -3,20 +3,22 @@
 from pathlib import Path
 
 from qgis import processing
-from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction, QMenu, QToolBar
-from qgis.core import QgsApplication, QgsProject
-
-from .edicoes import EDICAO_PADRAO, ID_PROVEDOR, carregar_componente, ferramentas_da_edicao
-from .provider import GeoAgrimensorProvider
-from .medir_camadas_refresh import MedicaoVirtualFieldRefresher
-from .medir_camadas_expression import (
-    registrar_funcao_elipsoidal,
-    remover_funcao_elipsoidal,
+from qgis.PyQt.QtCore import QUrl
+from qgis.PyQt.QtGui import QDesktopServices, QIcon
+from qgis.PyQt.QtWidgets import QAction, QMenu, QToolBar, QToolButton
+from qgis.gui import QgsProjectionSelectionDialog
+from qgis.core import (
+    QgsApplication, QgsProcessing, QgsProcessingContext, QgsProcessingException,
+    QgsProcessingFeedback, QgsProject, QgsVectorLayer,
 )
-from .utm_crs import ErroDefinicaoSrcUtm, definir_src_projeto_em_utm
+
+from .edicoes import (
+    EDICAO_PADRAO, ID_PROVEDOR, PROVEDORES_INDEPENDENTES, carregar_componente, ferramentas_da_edicao,
+)
+from .provider import GeoAgrimensorProvider
 
 
+IMPORTAR_KML_ALGORITHM_ID = f"{ID_PROVEDOR}:importar_kml"
 IMPORTAR_PONTOS_ALGORITHM_ID = f"{ID_PROVEDOR}:importar_pontos"
 MEDIR_CAMADAS_ALGORITHM_ID = f"{ID_PROVEDOR}:medir_camadas"
 DIVIDIR_POLIGONOS_ALGORITHM_ID = f"{ID_PROVEDOR}:dividir_poligonos"
@@ -27,11 +29,17 @@ class GeoAgrimensorPlugin:
 
     def __init__(self, iface, *, edicao=EDICAO_PADRAO):
         self.iface = iface
+        self.edicao = edicao
         self.ferramentas = ferramentas_da_edicao(edicao)
+        self._id_provedor = PROVEDORES_INDEPENDENTES.get(edicao, ID_PROVEDOR)
         self._tipos_dialogo = {}
         self._acoes = []
         self.provider = None
+        self.action_youtube = None
         self.action_importar_pontos = None
+        self.action_importar_kml = None
+        self.action_extrair_selecao = None
+        self.action_extrair_outro_src = None
         self.action_definir_utm = None
         self.action_geoxyz = None
         self.action_medir_camadas = None
@@ -51,32 +59,39 @@ class GeoAgrimensorPlugin:
         if self.provider is not None:
             return
         registro = QgsApplication.processingRegistry()
-        if registro.providerById(ID_PROVEDOR) is not None:
+        existente = registro.providerById(self._id_provedor)
+        if existente is not None:
+            if self._id_provedor != ID_PROVEDOR:
+                raise RuntimeError(f"O {existente.name()} já está ativo neste perfil.")
             raise RuntimeError(
                 "Já há uma edição do Geo Agrimensor ativa neste perfil. "
-                "Desative a edição Free ou Pro que está em uso antes de ativar outra."
+                "Desative a edição que está em uso antes de ativar outra."
             )
 
         argumentos = {
             "definir_src_utm": (self.iface,),
             "geoxyz": (self._abrir_geoxyz,),
             "medir_camadas": (self.iface, self._registrar_camada_medicao),
-            "memorial_descritivo": (self._abrir_memorial_descritivo,),
+            "memorial_descritivo": (self._abrir_memorial_descritivo if self.iface is not None else None,),
             "modelos_impressao": (self._abrir_modelos_impressao if self.iface is not None else None,),
         }
         tipos_dialogo = {
             ferramenta.id: carregar_componente(ferramenta, *ferramenta.dialogo)
             for ferramenta in self.ferramentas if ferramenta.dialogo
         }
-        provider = GeoAgrimensorProvider(self.ferramentas, argumentos)
+        provider = GeoAgrimensorProvider(self.ferramentas, argumentos, id_provedor=self._id_provedor)
         if not registro.addProvider(provider):
-            raise RuntimeError("Não foi possível registrar o provedor Processing do Geo Agrimensor.")
+            raise RuntimeError(f"Não foi possível registrar o provedor Processing do {provider.name()}.")
         self.provider = provider
         self._tipos_dialogo = tipos_dialogo
         try:
-            self.funcao_elipsoidal_registrada = registrar_funcao_elipsoidal()
-            self.medicao_refresher = MedicaoVirtualFieldRefresher(QgsProject.instance())
-            self.medicao_refresher.start()
+            if any(f.id == "medir_camadas" for f in self.ferramentas):
+                from .medir_camadas_expression import registrar_funcao_elipsoidal
+                from .medir_camadas_refresh import MedicaoVirtualFieldRefresher
+
+                self.funcao_elipsoidal_registrada = registrar_funcao_elipsoidal()
+                self.medicao_refresher = MedicaoVirtualFieldRefresher(QgsProject.instance())
+                self.medicao_refresher.start()
             if self.iface is not None:
                 self._registrar_interface()
         except Exception:
@@ -86,18 +101,20 @@ class GeoAgrimensorPlugin:
     def _registrar_interface(self):
         janela = self.iface.mainWindow()
         pasta_icones = Path(__file__).parent / "icons"
-        self.toolbar = QToolBar("Geo Agrimensor", janela)
-        self.toolbar.setObjectName("GeoAgrimensorToolbar")
+        independente = self._id_provedor != ID_PROVEDOR
+        prefixo = self.provider.name().replace(" ", "")
+        self.toolbar = QToolBar(self.provider.name(), janela)
+        self.toolbar.setObjectName(f"{prefixo}Toolbar")
         janela.addToolBar(self.toolbar)
-        self.menu = QMenu("Geo Agrimensor", janela.menuBar())
-        self.menu.setObjectName("GeoAgrimensorMenu")
+        self.menu = QMenu(self.provider.name(), janela.menuBar())
+        self.menu.setObjectName(f"{prefixo}Menu")
         janela.menuBar().addMenu(self.menu)
-        self.menu_geotools = self.menu.addMenu("GeoTools")
+        self.menu_geotools = self.menu if independente else self.menu.addMenu("GeoTools")
 
         for ferramenta in self.ferramentas:
             icone = QIcon(str(pasta_icones / f"{ferramenta.id}.svg"))
             acao = QAction(icone, ferramenta.titulo, janela)
-            acao.setObjectName(f"GeoAgrimensor{ferramenta.nome_objeto}Action")
+            acao.setObjectName(f"{prefixo}{ferramenta.nome_objeto}Action")
             acao.setToolTip(ferramenta.tooltip or ferramenta.titulo)
             metodo = getattr(self, ferramenta.metodo)
             atributo = f"action_{ferramenta.sufixo_acao}"
@@ -106,6 +123,100 @@ class GeoAgrimensorPlugin:
             acao.triggered.connect(metodo)
             self.toolbar.addAction(acao)
             self.menu_geotools.addAction(acao)
+
+            if ferramenta.id == "extrair_selecao":
+                self._configurar_menu_extracao(acao)
+
+        if self.edicao == "free":
+            icone = QIcon(str(pasta_icones / "youtube.svg"))
+            acao = QAction(icone, "Canal oficial no YouTube", janela)
+            acao.setObjectName("GeoAgrimensorYouTubeAction")
+            acao.setToolTip("Geo Agrimensor — Canal oficial no YouTube")
+            acao.triggered.connect(self._abrir_youtube)
+            self.action_youtube = acao
+            self._acoes.append(("action_youtube", acao, self._abrir_youtube))
+            self.toolbar.addAction(acao)
+            self.menu.addAction(acao)
+
+    def _abrir_youtube(self):
+        QDesktopServices.openUrl(QUrl("https://www.youtube.com/@GeoAgrimensor"))
+
+    def _configurar_menu_extracao(self, acao):
+        outra = QAction("Extrair Feições em Outro SRC", self.menu_geotools)
+        outra.setObjectName("GeoAgrimensorExtrairOutroSrcAction")
+        outra.triggered.connect(self._extrair_outro_src)
+        self.action_extrair_outro_src = outra
+        self.menu_geotools.addAction(outra)
+
+        botao = self.toolbar.widgetForAction(acao)
+        menu = QMenu(botao)
+        menu.addAction(acao)
+        menu.addAction(outra)
+        botao.setMenu(menu)
+        botao.setPopupMode(QToolButton.MenuButtonPopup)
+
+    def _extrair_outro_src(self):
+        self._extrair_selecao(escolher_src=True)
+
+    def _extrair_selecao(self, *, escolher_src=False):
+        titulo = "Extrair Feições Selecionadas"
+        camada = self.iface.activeLayer()
+        mensagens = self.iface.messageBar()
+        if not isinstance(camada, QgsVectorLayer) or not camada.isValid():
+            mensagens.pushWarning(titulo, "Ative uma camada vetorial válida.")
+            return
+        if not camada.selectedFeatureCount():
+            mensagens.pushWarning(titulo, "Selecione feições na camada ativa.")
+            return
+
+        destino = camada.crs()
+        if escolher_src:
+            if not destino.isValid():
+                mensagens.pushWarning(titulo, "A camada ativa precisa de um SRC de origem válido.")
+                return
+            seletor = QgsProjectionSelectionDialog(self.iface.mainWindow())
+            seletor.setCrs(destino)
+            if not seletor.exec():
+                seletor.deleteLater()
+                return
+            destino = seletor.crs()
+            seletor.deleteLater()
+            if not destino.isValid():
+                mensagens.pushWarning(titulo, "Escolha um SRC de destino válido.")
+                return
+
+        registro = QgsApplication.processingRegistry()
+        projeto = QgsProject.instance()
+        contexto = QgsProcessingContext()
+        contexto.setProject(projeto)
+        try:
+            etapas = [("native:saveselectedfeatures", {})]
+            if destino != camada.crs():
+                etapas.append(("native:reprojectlayer", {"TARGET_CRS": destino}))
+            entrada = camada
+            for identificador, parametros in etapas:
+                algoritmo = registro.createAlgorithmById(identificador)
+                if algoritmo is None:
+                    raise QgsProcessingException(f"Algoritmo nativo indisponível: {identificador}")
+                resultado, sucesso = algoritmo.run(
+                    {"INPUT": entrada, "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT, **parametros},
+                    contexto, QgsProcessingFeedback(),
+                )
+                if not sucesso:
+                    raise QgsProcessingException("Não foi possível criar a camada de seleção.")
+                entrada = resultado["OUTPUT"]
+        except QgsProcessingException as erro:
+            mensagens.pushCritical(titulo, str(erro))
+            return
+        saida = contexto.takeResultLayer(entrada)
+        if saida is None or not saida.isValid():
+            mensagens.pushCritical(titulo, "Não foi possível criar a camada de seleção.")
+            return
+        saida.setName(f"{camada.name()} - Seleção")
+        projeto.addMapLayer(saida)
+
+    def _abrir_importar_kml(self):
+        processing.execAlgorithmDialog(IMPORTAR_KML_ALGORITHM_ID, {})
 
     def _abrir_importar_pontos(self):
         processing.execAlgorithmDialog(IMPORTAR_PONTOS_ALGORITHM_ID, {})
@@ -142,6 +253,8 @@ class GeoAgrimensorPlugin:
             self.medicao_refresher.register_layer(camada)
 
     def _executar_definir_utm(self):
+        from .utm_crs import ErroDefinicaoSrcUtm, definir_src_projeto_em_utm
+
         try:
             resultado = definir_src_projeto_em_utm(
                 QgsProject.instance(), self.iface.mapCanvas()
@@ -164,12 +277,14 @@ class GeoAgrimensorPlugin:
                 pass
             if self.toolbar is not None:
                 self.toolbar.removeAction(acao)
-            if self.menu_geotools is not None:
-                self.menu_geotools.removeAction(acao)
+            menu = self.menu if acao is self.action_youtube else self.menu_geotools
+            if menu is not None:
+                menu.removeAction(acao)
             acao.setParent(None)
             acao.deleteLater()
             setattr(self, atributo, None)
         self._acoes.clear()
+        self.action_extrair_outro_src = None
 
         if self.toolbar is not None:
             self.iface.mainWindow().removeToolBar(self.toolbar)
@@ -199,5 +314,7 @@ class GeoAgrimensorPlugin:
             self.medicao_refresher.stop()
             self.medicao_refresher = None
         if self.funcao_elipsoidal_registrada:
+            from .medir_camadas_expression import remover_funcao_elipsoidal
+
             remover_funcao_elipsoidal()
             self.funcao_elipsoidal_registrada = False

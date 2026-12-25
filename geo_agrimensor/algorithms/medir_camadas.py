@@ -12,6 +12,7 @@ from qgis.core import (
     QgsProcessingParameterEnum,
     QgsProcessingParameterMultipleLayers,
     QgsProcessingParameterNumber,
+    QgsVectorLayer,
     QgsWkbTypes,
 )
 
@@ -96,7 +97,7 @@ class MedirCamadasAlgorithm(QgsProcessingAlgorithm):
         padrao = None
         if self.iface is not None and hasattr(self.iface, "activeLayer"):
             ativa = self.iface.activeLayer()
-            if ativa is not None and QgsWkbTypes.geometryType(ativa.wkbType()) in (
+            if isinstance(ativa, QgsVectorLayer) and ativa.geometryType() in (
                 QgsWkbTypes.LineGeometry,
                 QgsWkbTypes.PolygonGeometry,
             ):
