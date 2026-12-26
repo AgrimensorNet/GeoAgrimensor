@@ -1,23 +1,21 @@
 [general]
 name=Geo Agrimensor
 qgisMinimumVersion=3.44
-description=Agrimensura: pontos, SRC UTM, GeoXYZ, medições, divisão de polígonos, KML/KMZ e extração de feições. Surveying: points, UTM CRS, GeoXYZ, measurements, polygon splitting, KML/KMZ and feature extraction.
-version=0.3.1
+description=Agrimensura e topografia no QGIS / Surveying and topography in QGIS.
+version=0.3.2
 author=Wermison Sousa
 email=wermison@agrimensor.net
-about=Geo Agrimensor · Tecnologia aplicada à agrimensura.
+about=Português (BR)
+	O Geo Agrimensor (GeoAgrimensor) reúne sete ferramentas para profissionais e estudantes. Importe pontos de levantamento e arquivos KML/KMZ, defina o SRC do projeto em SIRGAS 2000 / UTM e use o GeoXYZ para importar e exportar coordenadas. Meça áreas, perímetros e comprimentos, divida polígonos e extraia feições selecionadas para uma camada temporária. As sete ferramentas ficam juntas na Caixa de Ferramentas do Processing.
+	A importação KML/KMZ requer o driver LIBKML do GDAL. O botão do YouTube abre o canal oficial no navegador somente ao clicar.
+	English (EN)
+	Geo Agrimensor (GeoAgrimensor) brings together seven tools for surveying professionals and students. Import survey points and KML/KMZ files, set the project CRS to SIRGAS 2000 / UTM and use GeoXYZ to import and export coordinates. Measure areas, perimeters and lengths, split polygons and extract selected features to a temporary layer. All seven tools are grouped under Geo Agrimensor in the Processing Toolbox.
+	KML/KMZ import requires the GDAL LIBKML driver. The YouTube button opens the official channel in your browser only when clicked.
+	Geo Agrimensor · Tecnologia aplicada à agrimensura.
 	Desenvolvido por Wermison Sousa
-	GeoAgrimensor reúne sete ferramentas de agrimensura e topografia no QGIS.
-	Importar Pontos
-	Definir SRC em UTM
-	GeoXYZ — importação, seleção e exportação de pontos.
-	Medir Camadas
-	Dividir Polígonos
-	Importar KML/KMZ
-	Extrair Feições Selecionadas
-	English: Import survey points, set the UTM CRS, import and export coordinates with GeoXYZ, measure layers, split polygons, import KML/KMZ and extract selected features.
-	A leitura KML/KMZ requer o driver LIBKML do GDAL. O canal oficial no YouTube abre no navegador somente por ação do usuário.
-	Licença GPL-3.0-or-later. Consulte LICENSE e THIRD_PARTY_NOTICES.md.
+	Canal oficial no YouTube / Official YouTube channel
+	https://www.youtube.com/@GeoAgrimensor
+	Licença / License: GPL-3.0-or-later. Consulte / See LICENSE, THIRD_PARTY_NOTICES.md.
 category=Vector
 icon=icons/importar_pontos.svg
 experimental=False
@@ -28,6 +26,7 @@ tracker=https://github.com/AgrimensorNet/GeoAgrimensor/issues
 repository=https://github.com/AgrimensorNet/GeoAgrimensor
 qgisMaximumVersion=3.44.99
 tags=GeoAgrimensor, Geo Agrimensor, agrimensura, topografia, surveying, topography, pontos, points, coordenadas, coordinates, SRC, CRS, UTM, GeoXYZ, medição, measurement, divisão de polígonos, polygon splitting, KML, KMZ, feições selecionadas, selected features
-changelog=0.3.1 — Leitura XML segura para KML/KMZ e atualização das enumerações Qt e QGIS.
+changelog=0.3.2 — Sete ferramentas diretamente sob Geo Agrimensor no Processing.
+	0.3.1 — Leitura XML segura para KML/KMZ e atualização das enumerações Qt e QGIS.
 	0.3.0 — Geo Agrimensor: GeoXYZ, importação KML/KMZ, extração de feições selecionadas, rótulos por código e acesso ao canal oficial. Mantém os IDs do Processing da versão 0.2.1.
 

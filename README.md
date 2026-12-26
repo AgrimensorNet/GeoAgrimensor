@@ -1,4 +1,4 @@
-# Geo Agrimensor 0.3.1
+# Geo Agrimensor 0.3.2
 
 **Tecnologia aplicada à agrimensura**
 
@@ -6,7 +6,7 @@ Desenvolvido por Wermison Sousa
 
 O Geo Agrimensor (GeoAgrimensor) reúne sete ferramentas gratuitas de
 agrimensura e topografia para o QGIS. A pasta [geo_agrimensor](geo_agrimensor/)
-contém o código-fonte da edição 0.3.1.
+contém o código-fonte da edição 0.3.2.
 
 ## Ferramentas
 
@@ -29,9 +29,16 @@ quando o usuário clica.
 
 ## Instalação no QGIS
 
-Os metadados declaram **QGIS 3.44 a 3.44.99**. A edição 0.3.1 foi
+Os metadados declaram **QGIS 3.44 a 3.44.99**. A edição 0.3.2 foi
 validada no QGIS LTR 3.44.16 no Windows. O plugin usa Python, PyQGIS
 e Processing. A importação KML/KMZ requer o driver **LIBKML** do GDAL.
+
+### Validação da versão 0.3.2
+
+A validação manual no QGIS LTR 3.44.16 confirmou a ordem das ferramentas
+e a extração da seleção pelo Processing. O Bandit e o verificador oficial
+Qt6 encerraram a análise estática sem apontamentos. A execução no QGIS 4
+permanece pendente de validação.
 
 ### Segurança e compatibilidade da versão 0.3.1
 
@@ -65,19 +72,35 @@ A execução do plugin em QGIS com Qt6 ainda precisa de validação.
    a partir de ZIP**, selecione o arquivo e ative o plugin.
 
 As sete ferramentas ficam na barra e no menu **Geo Agrimensor → GeoTools**.
-A Caixa de Ferramentas do Processing oferece os seis algoritmos do provedor.
-A extração de feições usa os algoritmos nativos do QGIS pelo menu ou pela barra.
+Na Caixa de Ferramentas do Processing, as sete ferramentas aparecem
+diretamente sob **Geo Agrimensor**, numeradas na ordem da barra.
+
+1. Importar Pontos
+2. Definir SRC em UTM
+3. GeoXYZ
+4. Medir Camadas
+5. Dividir Polígonos
+6. Importar KML/KMZ
+7. Extrair Feições Selecionadas
+
+Para usar **07. Extrair Feições Selecionadas**, selecione feições na camada
+vetorial ativa. O algoritmo cria uma camada temporária no SRC original e
+preserva os atributos, as geometrias e a seleção. Sem seleção, a operação
+é interrompida sem criar camada. Para escolher outro SRC, use a seta do
+botão na barra ou a opção correspondente no menu GeoTools.
+
 Consulte também o [manual de complementos do QGIS](https://docs.qgis.org/3.44/en/docs/user_manual/plugins/plugins.html).
 
 ## Atualização de versões anteriores
 
-A edição 0.3.1 mantém a pasta e o provedor `geo_agrimensor` e os IDs dos
+A edição 0.3.2 mantém a pasta e o provedor `geo_agrimensor` e os IDs dos
 quatro algoritmos da versão 0.2.1. A atualização substitui a instalação
 anterior no mesmo perfil. Mantenha os arquivos pessoais fora da pasta do
 plugin e confira os projetos e as medições salvas em um perfil de teste.
 
 O GeoXYZ volta a usar `geo_agrimensor:geoxyz`. A importação KML/KMZ usa
-`geo_agrimensor:importar_kml`. Para fluxos antigos com Memorial Descritivo,
+`geo_agrimensor:importar_kml`. A extração pelo Processing usa
+`geo_agrimensor:extrair_selecao`. Para fluxos antigos com Memorial Descritivo,
 consulte o [histórico da versão 0.1.0](https://github.com/AgrimensorNet/GeoAgrimensor/releases/tag/v0.1.0).
 
 ## Limitações técnicas

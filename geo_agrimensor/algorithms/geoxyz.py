@@ -3,10 +3,12 @@
 from pathlib import Path
 
 from qgis.PyQt.QtGui import QIcon
-from qgis.core import Qgis, QgsProcessingAlgorithm, QgsProcessingException
+from qgis.core import Qgis, QgsProcessingException
+
+from . import GeoToolsAlgorithm
 
 
-class GeoXYZAlgorithm(QgsProcessingAlgorithm):
+class GeoXYZAlgorithm(GeoToolsAlgorithm):
     """Abre o GeoXYZ no contexto gráfico, sem processamento secundário."""
 
     def __init__(self, abrir_dialogo=None):
@@ -17,13 +19,7 @@ class GeoXYZAlgorithm(QgsProcessingAlgorithm):
         return "geoxyz"
 
     def displayName(self):
-        return "GeoXYZ"
-
-    def group(self):
-        return "GeoTools"
-
-    def groupId(self):
-        return "geotools"
+        return self._titulo_processing(3, "GeoXYZ")
 
     def shortHelpString(self):
         return (

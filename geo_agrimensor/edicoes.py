@@ -1,6 +1,6 @@
 """Identidade das instalações e ferramentas disponíveis em cada edição."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 IDENTIFICADOR_FREE = "geo_agrimensor"
@@ -65,7 +65,11 @@ _EDICOES = {
 def ferramentas_da_edicao(edicao):
     if edicao not in _EDICOES:
         raise ValueError(f"Edição do Geo Agrimensor desconhecida: {edicao!r}.")
-    return tuple(ferramenta for ferramenta in _FERRAMENTAS if ferramenta.id in _EDICOES[edicao])
+    ferramentas = tuple(f for f in _FERRAMENTAS if f.id in _EDICOES[edicao])
+    if edicao == "free":
+        return tuple(replace(f, classe_algoritmo="ExtrairSelecaoAlgorithm")
+                     if f.id == "extrair_selecao" else f for f in ferramentas)
+    return ferramentas
 
 
 def _importar_modulo(modulo, classe):

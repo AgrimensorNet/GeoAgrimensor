@@ -3,12 +3,14 @@
 from pathlib import Path
 
 from qgis.PyQt.QtGui import QIcon
-from qgis.core import Qgis, QgsProcessingAlgorithm, QgsProcessingException, QgsProject
+from qgis.core import Qgis, QgsProcessingException, QgsProject
 
 from ..utm_crs import ErroDefinicaoSrcUtm, definir_src_projeto_em_utm
 
+from . import GeoToolsAlgorithm
 
-class DefinirSrcUtmAlgorithm(QgsProcessingAlgorithm):
+
+class DefinirSrcUtmAlgorithm(GeoToolsAlgorithm):
     """Executa no contexto gráfico e compartilha a mesma lógica da ação."""
 
     def __init__(self, iface=None):
@@ -19,13 +21,7 @@ class DefinirSrcUtmAlgorithm(QgsProcessingAlgorithm):
         return "definir_src_utm"
 
     def displayName(self):
-        return "Definir SRC em UTM"
-
-    def group(self):
-        return "GeoTools"
-
-    def groupId(self):
-        return "geotools"
+        return self._titulo_processing(2, "Definir SRC em UTM")
 
     def shortHelpString(self):
         return (

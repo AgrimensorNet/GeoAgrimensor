@@ -10,17 +10,18 @@ from .edicoes import ID_PROVEDOR, IDENTIFICADOR_LAYOUTS, IDENTIFICADOR_MEMORIAL,
 
 _APRESENTACAO = {
     ID_PROVEDOR: ("Geo Agrimensor", "importar_pontos.svg"),
-    IDENTIFICADOR_LAYOUTS: ("GeoLayouts", "modelos_impressao.svg"),
-    IDENTIFICADOR_MEMORIAL: ("GeoMemorial", "memorial_descritivo.svg"),
+    IDENTIFICADOR_LAYOUTS: ("Geo Agrimensor Layouts", "modelos_impressao.svg"),
+    IDENTIFICADOR_MEMORIAL: ("Geo Agrimensor Memoriais", "memorial_descritivo.svg"),
 }
 
 
 class GeoAgrimensorProvider(QgsProcessingProvider):
     """Disponibiliza os algoritmos autorizados do plugin."""
 
-    def __init__(self, ferramentas, argumentos, *, id_provedor=ID_PROVEDOR):
+    def __init__(self, ferramentas, argumentos, *, id_provedor=ID_PROVEDOR, edicao="completo"):
         super().__init__()
         self._id_provedor = id_provedor
+        self.edicao = edicao
         # Resolve missing components before entering Qt's Processing callbacks.
         self._algoritmos = tuple(
             (

@@ -11,7 +11,6 @@ from qgis.core import (
     QgsFeatureSink,
     QgsField,
     QgsFields,
-    QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterBoolean,
     QgsProcessingParameterFeatureSink,
@@ -39,8 +38,10 @@ from ..dividir_poligonos import (
 from ..medir_camadas import ErroMedicaoCamadas, medir_geometria_elipsoidal
 from ..medir_camadas_sgl import ErroMedicaoSgl, medir_geometria_sgl
 
+from . import GeoToolsAlgorithm
 
-class DividirPoligonosAlgorithm(QgsProcessingAlgorithm):
+
+class DividirPoligonosAlgorithm(GeoToolsAlgorithm):
     """Divide cada feição por áreas cartesianas ou elipsoidais."""
 
     POLIGONOS = "POLIGONOS"
@@ -70,13 +71,7 @@ class DividirPoligonosAlgorithm(QgsProcessingAlgorithm):
         return "dividir_poligonos"
 
     def displayName(self):
-        return "Dividir Polígonos"
-
-    def group(self):
-        return "GeoTools"
-
-    def groupId(self):
-        return "geotools"
+        return self._titulo_processing(5, "Dividir Polígonos")
 
     def shortHelpString(self):
         return (

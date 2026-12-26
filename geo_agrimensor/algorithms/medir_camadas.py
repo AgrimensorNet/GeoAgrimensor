@@ -5,7 +5,6 @@ from pathlib import Path
 from qgis.PyQt.QtGui import QIcon
 from qgis.core import (
     Qgis,
-    QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterBoolean,
     QgsProcessingParameterEnum,
@@ -23,8 +22,10 @@ from ..medir_camadas import (
     preparar_plano_camadas_dinamicas,
 )
 
+from . import GeoToolsAlgorithm
 
-class MedirCamadasAlgorithm(QgsProcessingAlgorithm):
+
+class MedirCamadasAlgorithm(GeoToolsAlgorithm):
     """Mede linhas e polígonos e apresenta os resultados no Log."""
 
     CAMADAS = "CAMADAS"
@@ -59,13 +60,7 @@ class MedirCamadasAlgorithm(QgsProcessingAlgorithm):
         return "medir_camadas"
 
     def displayName(self):
-        return "Medir Camadas"
-
-    def group(self):
-        return "GeoTools"
-
-    def groupId(self):
-        return "geotools"
+        return self._titulo_processing(4, "Medir Camadas")
 
     def shortHelpString(self):
         return (

@@ -22,7 +22,6 @@ from qgis.core import (
     QgsFields,
     QgsGeometry,
     QgsProcessing,
-    QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingLayerPostProcessorInterface,
     QgsProcessingParameterCrs,
@@ -30,6 +29,8 @@ from qgis.core import (
     QgsProcessingParameterFile,
     QgsWkbTypes,
 )
+
+from . import GeoToolsAlgorithm
 
 _LIMITE = 64 * 1024 * 1024
 _TIPOS = {
@@ -138,7 +139,6 @@ def _ler_feicoes(dados, feedback):
         gdal.Unlink(caminho)
     return grupos
 
-
 class _EnquadrarImportacao(QgsProcessingLayerPostProcessorInterface):
     # O QGIS assume o objeto C++, mas o callback Python precisa sobreviver
     # até o Processing terminar de carregar as camadas no projeto.
@@ -204,18 +204,12 @@ class _EnquadrarImportacao(QgsProcessingLayerPostProcessorInterface):
             self._pendentes.discard(self)
 
 
-class ImportarKmlAlgorithm(QgsProcessingAlgorithm):
+class ImportarKmlAlgorithm(GeoToolsAlgorithm):
     def name(self):
         return "importar_kml"
 
     def displayName(self):
-        return "Importar KML/KMZ"
-
-    def group(self):
-        return "GeoTools"
-
-    def groupId(self):
-        return "geotools"
+        return self._titulo_processing(6, "Importar KML/KMZ")
 
     def icon(self):
         return QIcon(str(Path(__file__).parents[1] / "icons/importar_kml.svg"))

@@ -13,7 +13,9 @@ from qgis.core import (
 )
 
 from .edicoes import (
-    EDICAO_PADRAO, ID_PROVEDOR, PROVEDORES_INDEPENDENTES, carregar_componente, ferramentas_da_edicao,
+    EDICAO_PADRAO, ID_PROVEDOR, IDENTIFICADOR_LAYOUTS, IDENTIFICADOR_MEMORIAL,
+    PROVEDORES_INDEPENDENTES,
+    carregar_componente, ferramentas_da_edicao,
 )
 from .provider import GeoAgrimensorProvider
 
@@ -71,6 +73,7 @@ class GeoAgrimensorPlugin:
         argumentos = {
             "definir_src_utm": (self.iface,),
             "geoxyz": (self._abrir_geoxyz,),
+            "extrair_selecao": (self._extrair_selecao if self.iface is not None else None,),
             "medir_camadas": (self.iface, self._registrar_camada_medicao),
             "memorial_descritivo": (self._abrir_memorial_descritivo if self.iface is not None else None,),
             "modelos_impressao": (self._abrir_modelos_impressao if self.iface is not None else None,),
@@ -79,7 +82,9 @@ class GeoAgrimensorPlugin:
             ferramenta.id: carregar_componente(ferramenta, *ferramenta.dialogo)
             for ferramenta in self.ferramentas if ferramenta.dialogo
         }
-        provider = GeoAgrimensorProvider(self.ferramentas, argumentos, id_provedor=self._id_provedor)
+        provider = GeoAgrimensorProvider(
+            self.ferramentas, argumentos, id_provedor=self._id_provedor, edicao=self.edicao
+        )
         if not registro.addProvider(provider):
             raise RuntimeError(f"Não foi possível registrar o provedor Processing do {provider.name()}.")
         self.provider = provider
@@ -102,7 +107,8 @@ class GeoAgrimensorPlugin:
         janela = self.iface.mainWindow()
         pasta_icones = Path(__file__).parent / "icons"
         independente = self._id_provedor != ID_PROVEDOR
-        prefixo = self.provider.name().replace(" ", "")
+        prefixos = {IDENTIFICADOR_LAYOUTS: "GeoLayouts", IDENTIFICADOR_MEMORIAL: "GeoMemorial"}
+        prefixo = prefixos.get(self._id_provedor, self.provider.name().replace(" ", ""))
         self.toolbar = QToolBar(self.provider.name(), janela)
         self.toolbar.setObjectName(f"{prefixo}Toolbar")
         janela.addToolBar(self.toolbar)
@@ -214,6 +220,7 @@ class GeoAgrimensorPlugin:
             return
         saida.setName(f"{camada.name()} - Seleção")
         projeto.addMapLayer(saida)
+        return True
 
     def _abrir_importar_kml(self):
         processing.execAlgorithmDialog(IMPORTAR_KML_ALGORITHM_ID, {})

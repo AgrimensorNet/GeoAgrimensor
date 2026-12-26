@@ -3,7 +3,7 @@
 Geo Agrimensor · Tecnologia aplicada à agrimensura.
 Desenvolvido por Wermison Sousa
 
-Versão 0.3.1. QGIS 3.44 ou posterior compatível, validado no QGIS LTR 3.44.16.
+Versão 0.3.2. QGIS 3.44 ou posterior compatível, validado no QGIS LTR 3.44.16.
 
 ## Ferramentas
 
@@ -25,6 +25,10 @@ Use **Complementos → Gerenciar e Instalar Complementos → Instalar a partir d
 - A divisão reserva campos de saída como `parcela_id`. Renomeie campos de entrada conflitantes em uma cópia da camada antes de redividir.
 - O cálculo SGL requer alturas elipsoidais válidas nos vértices.
 - KML/KMZ requer GDAL com LIBKML. O KMZ deve conter doc.kml na raiz ou um único KML. O limite descompactado é de 64 MiB. Links externos são ignorados. O leitor XML do Qt rejeita DTDs e entidades declaradas.
+
+## Caixa de Ferramentas do Processing
+
+As sete ferramentas aparecem diretamente sob Geo Agrimensor. Extrair Feições Selecionadas usa a camada ativa e o SRC original com o ID `geo_agrimensor:extrair_selecao`.
 
 ## Compatibilidade com projetos existentes
 

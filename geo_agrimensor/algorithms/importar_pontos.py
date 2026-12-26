@@ -18,7 +18,6 @@ from qgis.core import (
     QgsPalLayerSettings,
     QgsPoint,
     QgsPointXY,
-    QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingLayerPostProcessorInterface,
     QgsProcessingParameterCrs,
@@ -31,6 +30,7 @@ from qgis.core import (
     QgsVectorLayerSimpleLabeling,
 )
 
+from . import GeoToolsAlgorithm
 from .column_mapping import sugerir_campo
 
 
@@ -59,7 +59,6 @@ def _rotular_codigo(camada, campo):
     camada.setLabelsEnabled(True)
     camada.triggerRepaint()
 
-
 class _RotulagemCodigo(QgsProcessingLayerPostProcessorInterface):
     # O QGIS assume a propriedade do objeto C++, mas o callback Python
     # precisa permanecer vivo até a carga da camada no projeto.
@@ -80,7 +79,7 @@ class _RotulagemCodigo(QgsProcessingLayerPostProcessorInterface):
             self._pendentes.discard(self)
 
 
-class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
+class ImportarPontosAlgorithm(GeoToolsAlgorithm):
     """Converte registros tabulares em Point ou PointZ sem reprojetar."""
 
     INPUT = "INPUT"
@@ -96,13 +95,7 @@ class ImportarPontosAlgorithm(QgsProcessingAlgorithm):
         return "importar_pontos"
 
     def displayName(self):
-        return "Importar Pontos"
-
-    def group(self):
-        return "GeoTools"
-
-    def groupId(self):
-        return "geotools"
+        return self._titulo_processing(1, "Importar Pontos")
 
     def shortHelpString(self):
         return (
